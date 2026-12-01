@@ -1,7 +1,7 @@
 /**
  * POST /functions/v1/create-account
  *
- * body: { email, password, confirmedAdult, username, level,
+ * body: { email, password, confirmedAdult, realName, username, level,
  *         position?, heightCm?, tags?, homeCourtId? }
  *
  * Creates the account, saves the whole profile, and sends the verification email.
@@ -14,13 +14,13 @@
 import { anonClient, serviceClient } from '../_shared/clients.ts';
 import { assessEmail, emailReasonMessage } from '../_shared/email.ts';
 import {
-  type ApiErrorCode,
   clientIp,
   fail,
   guardMethod,
   json,
   readJsonObject,
 } from '../_shared/http.ts';
+import { assessRealName, MAX_REAL_NAME_LENGTH } from '../_shared/realName.ts';
 
 // Mirror MIN_PASSWORD_LENGTH (src/services/auth.ts), supabase/config.toml, and the
 // username_format check in migration 1. If one changes, change all of them.
@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
   if (!body) return fail('invalid_request', 'Send a JSON object.');
 
   const { email: rawEmail, password, confirmedAdult, username, level } = body;
-  const { position, heightCm, tags, homeCourtId } = body;
+  const { realName: rawRealName, position, heightCm, tags, homeCourtId } = body;
 
   // ---- 1. Shape of the request (cheap, no I/O) ----
   if (
@@ -59,6 +59,14 @@ Deno.serve(async (req) => {
   // Strict `!== true`: a missing or truthy-looking value never counts as consent.
   if (confirmedAdult !== true) {
     return fail('underage', 'You must be 18 or older to use Motion.');
+  }
+  // The same order as createAccount in the app: adult, then name, then username. A body
+  // with no realName (an older client) gets the same error as a blank box.
+  const realName = assessRealName(rawRealName);
+  if (!realName.ok) {
+    return realName.reason === 'missing'
+      ? fail('missing_real_name', 'Enter your name to continue.')
+      : fail('invalid_request', `Your name must be ${MAX_REAL_NAME_LENGTH} characters or fewer.`);
   }
   if (password.length < MIN_PASSWORD_LENGTH) {
     return fail('weak_password', `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
@@ -120,6 +128,7 @@ Deno.serve(async (req) => {
     p_height_cm: heightCm ?? null,
     p_tags: tags ?? null,
     p_home_court_id: homeCourtId ?? null,
+    p_real_name: realName.name,
   });
   if (profileError || !profile) {
     const { error: rollbackError } = await db.auth.admin.deleteUser(userId);
@@ -132,6 +141,7 @@ Deno.serve(async (req) => {
       // camelCase, matching the Profile type in src/services/profile.ts.
       profile: {
         userId: profile.user_id,
+        realName: profile.real_name ?? undefined,
         username: profile.username,
         elo: profile.elo,
         openToChallenges: profile.open_to_challenges,
@@ -173,13 +183,29 @@ function mapSignUpError(error: { code?: string; message?: string } | null): Resp
 }
 
 /** Turns complete_profile_for_user's SQLSTATE into one of our codes. */
-function mapProfileError(error: { code?: string } | null): Response {
-  const byState: Record<string, [ApiErrorCode, string]> = {
-    '23505': ['username_taken', 'Someone just took that username. Pick another.'],
-    '23514': ['invalid_username', 'Use 3-16 letters, numbers, or underscores.'],
-    '22023': ['invalid_request', 'Missing or malformed fields.'],
-  };
-  const known = error?.code ? byState[error.code] : undefined;
-  if (known) return fail(known[0], known[1]);
-  return internal('complete_profile_for_user', error);
+function mapProfileError(error: { code?: string; message?: string } | null): Response {
+  const message = error?.message ?? '';
+  switch (error?.code) {
+    case '23505':
+      return fail('username_taken', 'Someone just took that username. Pick another.');
+    case '23514':
+      // Several checks share this state; the message names the one that failed.
+      if (message.includes('username_format')) {
+        return fail('invalid_username', 'Use 3-16 letters, numbers, or underscores.');
+      }
+      if (message.includes('profiles_real_name_check')) {
+        return fail(
+          'invalid_request',
+          `Your name must be ${MAX_REAL_NAME_LENGTH} characters or fewer.`,
+        );
+      }
+      // A blank position, an empty tag list, a height under 1: bad input, not a username.
+      return fail('invalid_request', 'Missing or malformed fields.');
+    case '22023':
+      return /real name/i.test(message)
+        ? fail('missing_real_name', 'Enter your name to continue.')
+        : fail('invalid_request', 'Missing or malformed fields.');
+    default:
+      return internal('complete_profile_for_user', error);
+  }
 }

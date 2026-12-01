@@ -72,11 +72,18 @@ grant execute on function public.take_rate_limit(text, integer, interval) to ser
 -- =========================================================
 -- complete_profile_for_user
 -- =========================================================
--- Same rules as complete_profile, but takes the user id as an argument. With email
--- verification on, sign-up returns no session, so auth.uid() is NULL and the original
--- can't run. Only the create-account Edge Function (service_role) calls this, right after
--- creating the user. Errors match complete_profile: 22023 bad level or missing username,
--- 23514 bad username format, 23505 username taken, 55000 profile already complete.
+-- Same rules as complete_profile (migration 20261111001825), but takes the user id as an
+-- argument. With email verification on, sign-up returns no session, so auth.uid() is
+-- NULL and the original can't run. Only the create-account Edge Function (service_role)
+-- calls this, right after creating the user.
+--
+-- KEEP IN STEP with complete_profile: the starting elo per level, the real name rules,
+-- and the errors. supabase/tests/database/complete_profile_for_user.test.sql compares the
+-- two for every level, so a change to one without the other fails the test.
+--
+-- Errors match complete_profile: 22023 bad level, missing username, or missing real name;
+-- 23514 bad username format, a real name over 50 characters (or a blank position / empty
+-- tag list); 23505 username taken; 55000 profile already complete.
 create function public.complete_profile_for_user(
   p_user_id       uuid,
   p_username      text,
@@ -84,7 +91,8 @@ create function public.complete_profile_for_user(
   p_position      text    default null,
   p_height_cm     integer default null,
   p_tags          text[]  default null,
-  p_home_court_id bigint  default null
+  p_home_court_id bigint  default null,
+  p_real_name     text    default null
 )
 returns public.profiles
 language plpgsql
@@ -92,11 +100,19 @@ security definer
 set search_path = ''
 as $$
 declare
-  v_elo     integer;
-  v_profile public.profiles;
+  v_elo       integer;
+  v_real_name text;
+  v_profile   public.profiles;
 begin
   if p_username is null then
     raise exception 'Username is required.' using errcode = '22023';
+  end if;
+
+  -- Trim surrounding spaces; a blank name counts as missing. profiles_real_name_required
+  -- refuses a finished profile without one, so this gives the clear error first.
+  v_real_name := nullif(btrim(p_real_name), '');
+  if v_real_name is null then
+    raise exception 'Real name is required.' using errcode = '22023';
   end if;
 
   -- Keep these numbers in step with complete_profile.
@@ -104,7 +120,7 @@ begin
     when 'beginner'     then 400
     when 'intermediate' then 800
     when 'advanced'     then 1200
-    when 'skipped'      then 1200
+    when 'skipped'      then 800
   end;
   if v_elo is null then
     raise exception 'Unknown level: %', p_level using errcode = '22023';
@@ -112,6 +128,7 @@ begin
 
   update public.profiles
      set username      = p_username,
+         real_name     = v_real_name,
          position      = p_position,
          height_cm     = p_height_cm,
          tags          = p_tags,
@@ -130,7 +147,7 @@ begin
 end;
 $$;
 
-revoke execute on function public.complete_profile_for_user(uuid, text, text, text, integer, text[], bigint)
+revoke execute on function public.complete_profile_for_user(uuid, text, text, text, integer, text[], bigint, text)
   from public, anon, authenticated;
-grant execute on function public.complete_profile_for_user(uuid, text, text, text, integer, text[], bigint)
+grant execute on function public.complete_profile_for_user(uuid, text, text, text, integer, text[], bigint, text)
   to service_role;

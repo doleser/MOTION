@@ -14,7 +14,8 @@ export type ApiErrorCode =
   | 'invalid_request'
   | 'rate_limited'
   | 'email_send_failed'
-  | 'internal';
+  | 'internal'
+  | 'missing_real_name';
 
 const STATUS: Record<ApiErrorCode, number> = {
   underage: 403,
@@ -27,6 +28,7 @@ const STATUS: Record<ApiErrorCode, number> = {
   rate_limited: 429,
   email_send_failed: 502,
   internal: 500,
+  missing_real_name: 422,
 };
 
 // Expo Go on a phone ignores CORS; these are for Expo web and for curl-style testing.
