@@ -1,4 +1,4 @@
-import {confirmResult, disputeResult, getMyEloChange, previewElo} from './results';
+import {confirmResult, disputeResult, getGameOutcome, getMyEloChange, previewElo} from './results';
 import {supabase} from './supabase';
 
 jest.mock('./supabase', () => ({supabase: {rpc: jest.fn(), from: jest.fn()}}));
@@ -152,5 +152,47 @@ describe('getMyEloChange', () => {
     mockRow({data: null, error: {code: '42501', message: 'permission denied'}});
 
     await expect(getMyEloChange(301)).rejects.toMatchObject({code: '42501'});
+  });
+});
+
+describe('getGameOutcome', () => {
+  /** from('games').select(...).eq('game_id', id).single() */
+  function mockRow(result: {data: unknown; error: unknown}) {
+    const eq = jest.fn().mockReturnValue({single: jest.fn().mockResolvedValue(result)});
+    from.mockReturnValue({select: jest.fn().mockReturnValue({eq})});
+    return eq;
+  }
+
+  it('reads the status and finds the winner from the winning side', async () => {
+    const eq = mockRow({
+      data: {
+        game_id: 345,
+        ranked: false,
+        status: 'confirmed',
+        winning_side: 2,
+        reported_by: 'u-jb',
+        game_players: [
+          {user_id: 'u-jb', side: 1},
+          {user_id: 'u-lbj', side: 2},
+        ],
+      },
+      error: null,
+    });
+
+    await expect(getGameOutcome(345)).resolves.toEqual({
+      id: 345,
+      ranked: false,
+      status: 'confirmed',
+      winnerId: 'u-lbj',
+      reportedBy: 'u-jb',
+    });
+    expect(from).toHaveBeenCalledWith('games');
+    expect(eq).toHaveBeenCalledWith('game_id', 345);
+  });
+
+  it('throws a database error', async () => {
+    mockRow({data: null, error: {code: 'PGRST116', message: 'no rows'}});
+
+    await expect(getGameOutcome(345)).rejects.toMatchObject({code: 'PGRST116'});
   });
 });

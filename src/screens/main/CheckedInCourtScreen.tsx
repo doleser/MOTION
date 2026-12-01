@@ -1,17 +1,21 @@
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 import {StatusBar} from 'expo-status-bar';
-import {useCallback, useEffect, useRef, useState} from 'react';
-import {AppState, StyleSheet, Text, View} from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {Alert, AppState, StyleSheet, View} from 'react-native';
 
-import {MotionButton} from '../../components/MotionButton';
-import {ScreenHeader} from '../../components/ScreenHeader';
 import type {MapScreenProps} from '../../navigation/types';
+import {useAuth} from '../../services/AuthContext';
 import {getCourt, type CourtDetails} from '../../services/courts';
 import {DEMO_TOOLS_ENABLED} from '../../services/demoLocation';
-import {colors, spacing, typography} from '../../theme';
+import {getErrorMessage} from '../../services/errors';
+import {confirmHere, joinSession, leaveSession, startSession} from '../../services/kotc';
+import {colors} from '../../theme';
+import {CheckedInCourtScreenView, type CheckedInCourtInfo} from './CheckedInCourtScreenView';
 import {CheckInSheets} from './CheckInSheets';
+import {KotcSheets, type KotcSheet} from './KotcSheets';
+import {findMySession, findSpot, hereLine, mainAction, pickSession} from './kotcView';
 import {useCheckInFlow} from './useCheckInFlow';
+import {useCourtActivity} from './useCourtActivity';
 
 /** Longest delay setTimeout accepts (about 24.8 days). */
 const MAX_TIMEOUT_MS = 2 ** 31 - 1;
@@ -19,12 +23,16 @@ const MAX_TIMEOUT_MS = 2 ** 31 - 1;
 const EXPIRY_GRACE_MS = 2000;
 
 /**
- * The court after a verified check-in: players here, the queue, and so on.
- * PLACEHOLDER: only check-out and expiry work for now.
+ * The court after a verified check-in: who's here and the King of the Court
+ * runs. CheckedInCourtScreenView draws it. This screen loads the data
+ * (useCourtActivity), sends the taps (services/kotc), and keeps the existing
+ * check-out and 3-hour expiry behavior.
  */
 export function CheckedInCourtScreen({navigation, route}: MapScreenProps<'CheckedInCourt'>) {
   const {courtId} = route.params;
   const isFocused = useIsFocused();
+  const {session: authSession} = useAuth();
+  const myId = authSession?.user.id ?? null;
   // Needed to verify again after the visit expires.
   const [court, setCourt] = useState<CourtDetails | null>(null);
 
@@ -101,59 +109,149 @@ export function CheckedInCourtScreen({navigation, route}: MapScreenProps<'Checke
     return () => clearTimeout(timer);
   }, [expiresAt, checkStillHere]);
 
+  // ---------- Players and KOTC ----------
+
+  const activity = useCourtActivity(courtId, isFocused);
+  const {sessions, now, reload} = activity;
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const shown = sessions ? pickSession(sessions, selectedId, myId) : null;
+  const action = mainAction(sessions ?? [], shown, myId, now);
+  const mySession = sessions ? findMySession(sessions, myId) : null;
+
+  const [kotcSheet, setKotcSheet] = useState<KotcSheet | null>(null);
+  const [ranked, setRanked] = useState(true);
+  const [busy, setBusy] = useState(false);
+
+  // Runs one KOTC request: blocks double taps, re-fetches, shows any error.
+  const send = useCallback(
+    async (request: () => Promise<unknown>, onDone?: () => void) => {
+      setBusy(true);
+      try {
+        await request();
+        onDone?.();
+      } catch (e) {
+        Alert.alert('Something went wrong', getErrorMessage(e));
+      } finally {
+        setBusy(false);
+        reload();
+      }
+    },
+    [reload],
+  );
+
+  function onMainAction() {
+    switch (action.kind) {
+      case 'start':
+        setKotcSheet('start');
+        return;
+      case 'join':
+        void send(() => joinSession(action.sessionId), () => setSelectedId(action.sessionId));
+        return;
+      case 'here':
+        void send(() => confirmHere(action.sessionId));
+        return;
+      case 'result':
+        navigation.navigate('KotcResult', {courtId, sessionId: action.sessionId});
+        return;
+      case 'leave':
+        setKotcSheet('leave');
+        return;
+    }
+  }
+
+  function onStart() {
+    void send(
+      () => startSession(courtId, ranked),
+      () => {
+        setSelectedId(null); // Show the new run (the player's own).
+        setKotcSheet(null);
+      },
+    );
+  }
+
+  function onLeave() {
+    if (!shown) {
+      setKotcSheet(null);
+      return;
+    }
+    const sessionId = shown.id;
+    void send(() => leaveSession(sessionId), () => setKotcSheet(null));
+  }
+
+  function openPlayer(userId: string) {
+    navigation.navigate('Search', {screen: 'PlayerProfile', params: {userId}});
+  }
+
+  const canOpenPlayer = useCallback(
+    (userId: string) => userId !== myId,
+    [myId],
+  );
+
+  const players = useMemo(
+    () => activity.players?.filter((p) => p.userId !== myId) ?? null,
+    [activity.players, myId],
+  );
+
+  const info: CheckedInCourtInfo | null = court
+    ? {
+        name: court.name,
+        eyebrow: [court.area, court.indoor === null ? null : court.indoor ? 'INDOOR' : 'OUTDOOR']
+          .filter(Boolean)
+          .join(' · '),
+        photoUrl: court.photoUrl,
+        detailLine: hereLine(activity.liveCount ?? court.playerCount, court.accessNote),
+      }
+    : null;
+
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <View style={styles.root}>
       {isFocused ? <StatusBar style="light" /> : null}
-      <ScreenHeader title="CHECKED-IN COURT" onBack={() => navigation.goBack()} />
-      <View style={styles.divider} />
+      <CheckedInCourtScreenView
+        court={info}
+        players={players}
+        sessions={sessions}
+        shown={shown}
+        myId={myId}
+        now={now}
+        error={activity.error}
+        action={action}
+        actionBusy={busy && kotcSheet === null}
+        canOpenPlayer={canOpenPlayer}
+        onBack={() => navigation.goBack()}
+        onRetry={reload}
+        onSelectSession={setSelectedId}
+        onMainAction={onMainAction}
+        onStartAnother={() => setKotcSheet('start')}
+        onLeaveRun={action.kind === 'result' ? () => setKotcSheet('leave') : undefined}
+        onHowItWorks={() => setKotcSheet('rules')}
+        onOpenPlayer={openPlayer}
+        onCheckOut={() => open('checkOut')}
+        onPrototypeControls={DEMO_TOOLS_ENABLED ? () => open('demo') : undefined}
+      />
 
-      <View style={styles.content}>
-        <Text style={styles.title}>{court ? court.name.toUpperCase() : ' '}</Text>
-        <Text style={styles.body}>
-          Checked-in court page: not implemented yet. Players here and the queue will show up
-          here.
-        </Text>
-        <MotionButton label="CHECK OUT" variant="secondary" onPress={() => open('checkOut')} />
-        {DEMO_TOOLS_ENABLED ? (
-          <MotionButton
-            label="PROTOTYPE CONTROLS"
-            variant="secondary"
-            onPress={() => open('demo')}
-          />
-        ) : null}
-      </View>
-
+      <KotcSheets
+        sheet={kotcSheet}
+        onClose={() => setKotcSheet(null)}
+        busy={busy}
+        ranked={ranked}
+        onRankedChange={setRanked}
+        leavesSessionNumber={mySession?.number ?? null}
+        onStart={onStart}
+        isKing={shown !== null && findSpot(shown, myId)?.role === 'king'}
+        onLeave={onLeave}
+      />
       <CheckInSheets
         flow={flow}
         courtName={court?.name ?? ''}
         onBackToMap={() => navigation.popToTop()}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
+  root: {
     flex: 1,
     backgroundColor: colors.bg,
-  },
-  divider: {
-    height: 1,
-    marginHorizontal: spacing.screen,
-    backgroundColor: colors.line,
-  },
-  content: {
-    flex: 1,
-    justifyContent: 'center',
-    padding: spacing.screen,
-    gap: spacing.lg,
-  },
-  title: {
-    ...typography.title,
-    color: colors.text,
-  },
-  body: {
-    ...typography.body,
-    color: colors.muted,
   },
 });

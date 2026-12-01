@@ -59,8 +59,10 @@ export type MainTabParamList = {
 export type MapStackParamList = {
   MapHome: undefined;
   CourtDetails: {courtId: number};
-  /** Opens after a verified check-in at courtId. Placeholder for now. */
+  /** Opens after a verified check-in at courtId: who's here and King of the Court. */
   CheckedInCourt: {courtId: number};
+  /** Report, confirm, or dispute the King of the Court game I'm playing in. */
+  KotcResult: {courtId: number; sessionId: number};
 };
 
 /**

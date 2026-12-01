@@ -2,6 +2,7 @@ import {createNativeStackNavigator} from '@react-navigation/native-stack';
 
 import {CheckedInCourtScreen} from '../screens/main/CheckedInCourtScreen';
 import {CourtDetailsScreen} from '../screens/main/CourtDetailsScreen';
+import {KotcResultScreen} from '../screens/main/KotcResultScreen';
 import {MapScreen} from '../screens/main/MapScreen';
 import type {MapStackParamList} from './types';
 
@@ -18,6 +19,7 @@ export function MapStack() {
       <Stack.Screen name="MapHome" component={MapScreen} />
       <Stack.Screen name="CourtDetails" component={CourtDetailsScreen} />
       <Stack.Screen name="CheckedInCourt" component={CheckedInCourtScreen} />
+      <Stack.Screen name="KotcResult" component={KotcResultScreen} />
     </Stack.Navigator>
   );
 }
