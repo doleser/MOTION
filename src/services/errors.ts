@@ -46,7 +46,15 @@ export type ServiceErrorCode =
   | 'opponent_not_found'
   | 'game_not_found'
   | 'not_confirmer'
-  | 'result_not_pending';
+  | 'result_not_pending'
+  // King of the Court (kotc.ts)
+  | 'kotc_session_not_found'
+  | 'kotc_ranked_paused'
+  | 'kotc_not_in_session'
+  | 'kotc_not_up_next'
+  | 'kotc_not_playing'
+  | 'kotc_winner_not_playing'
+  | 'kotc_result_already_reported';
 
 export class ServiceError extends Error {
   readonly code: ServiceErrorCode;
@@ -195,6 +203,48 @@ export function fromResultError(error: PostgrestError): Error {
       return new ServiceError('not_confirmer', error.message);
     case 'Result is not waiting for confirmation.':
       return new ServiceError('result_not_pending', error.message);
+    default:
+      return error;
+  }
+}
+
+/**
+ * Postgres errors from the KOTC functions (docs/kotc-api.md, section 9).
+ * The text shown is ours; the database message only picks the code.
+ * Anything unmapped is a bug on our side and is returned as is.
+ */
+export function fromKotcError(error: Pick<PostgrestError, 'name' | 'code' | 'message'>): Error {
+  if (error.code === '42501' && error.message === 'Not signed in.') {
+    return new ServiceError('not_signed_in', 'Not signed in.');
+  }
+  if (error.code !== '22023') {
+    return error;
+  }
+  switch (error.message) {
+    case 'Not checked in.':
+      return new ServiceError('not_checked_in', 'Check in at this court to join its runs.');
+    case 'Court is not available.':
+      return new ServiceError('court_unavailable', 'This court can’t host a run right now.');
+    case 'Session not found.':
+      return new ServiceError('kotc_session_not_found', 'That run has ended.');
+    case 'Ranked play is paused.':
+      return new ServiceError(
+        'kotc_ranked_paused',
+        'Ranked play is paused for you. You can still start or join a casual run.',
+      );
+    case 'Not in session.':
+      return new ServiceError('kotc_not_in_session', 'You’re not in this run any more.');
+    case 'Not up next.':
+      return new ServiceError('kotc_not_up_next', 'Your spot isn’t open right now.');
+    case 'Not playing.':
+      return new ServiceError('kotc_not_playing', 'Only the players on court can report.');
+    case 'Winner must be playing.':
+      return new ServiceError('kotc_winner_not_playing', 'Pick one of the two players.');
+    case 'Result already reported.':
+      return new ServiceError(
+        'kotc_result_already_reported',
+        'A result is already waiting for confirmation.',
+      );
     default:
       return error;
   }

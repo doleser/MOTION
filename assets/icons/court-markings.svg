@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="155.285" height="126" viewBox="0 0 155.285 126" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Court markings / vectors" opacity="0.13">
+<rect id="Boundary" x="0.642364" y="0.5" width="154" height="125" stroke="#F2F2F0"/>
+<path id="Halfway" d="M77.6424 0V126" stroke="#F2F2F0"/>
+<circle id="Center circle" cx="77.6424" cy="63" r="21.55" stroke="#F2F2F0"/>
+<rect id="Left key" x="0.642364" y="37.04" width="26.9" height="51.92" stroke="#F2F2F0"/>
+<rect id="Right key" x="127.742" y="37.04" width="26.9" height="51.92" stroke="#F2F2F0"/>
+<path id="Three-point arcs" d="M0.142364 11.34C80.7424 -12.6 80.7424 138.6 0.142364 114.66M155.142 11.34C74.5424 -12.6 74.5424 138.6 155.142 114.66" stroke="#F2F2F0"/>
+</g>
+</svg>

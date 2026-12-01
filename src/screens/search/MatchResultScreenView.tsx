@@ -17,8 +17,50 @@ export interface ResultPlayer {
   elo: number;
 }
 
-/** The Elo stakes line: loading, loaded, or failed. */
-export type StakesState = {kind: 'loading'} | {kind: 'loaded'; stakes: EloStakes} | {kind: 'failed'};
+/** The Elo stakes line: loading, loaded, or failed. 'none' for a casual game. */
+export type StakesState =
+  | {kind: 'loading'}
+  | {kind: 'loaded'; stakes: EloStakes}
+  | {kind: 'failed'}
+  | {kind: 'none'};
+
+/** Which game this is: a 1v1 challenge, or a King of the Court game. */
+export type ResultVariant = 'direct' | 'kotc';
+
+interface Copy {
+  header: string;
+  /** The outcome's eyebrow. */
+  closed: string;
+  /** After "Dev confirms or disputes your result." */
+  waitingNext: string;
+  /** Under the confirm / dispute buttons' question. */
+  disputeNote: string;
+  disputedDetail: string;
+  outcomeButton: string;
+}
+
+/** The wording that differs between a 1v1 and a King of the Court game. */
+const COPY: Record<ResultVariant, Copy> = {
+  direct: {
+    header: 'DIRECT 1V1 / RESULTS',
+    closed: 'DIRECT MATCH CLOSED',
+    waitingNext: 'Elo changes only once it’s confirmed.',
+    disputeNote: 'Confirm if this is right. Disputing is final: the game won’t count.',
+    disputedDetail: "The game doesn't count. Neither rating nor ranked record changed.",
+    outcomeButton: 'VIEW MY PROFILE',
+  },
+  // Figma: "RESULT / Report" (2114:409) and "KOTC / Results disagree" (2540:2379).
+  kotc: {
+    header: 'MATCH RESULTS',
+    closed: 'KING OF THE COURT',
+    waitingNext: 'The line moves once it’s confirmed.',
+    disputeNote:
+      'Confirm if this is right. Disputing is final: the game won’t count and you both go to the back of the line.',
+    disputedDetail:
+      'No Elo or record change. You both went to the back of the line; the next two play for the vacant crown.',
+    outcomeButton: 'BACK TO RUN',
+  },
+};
 
 /** What the screen is showing. */
 export type MatchResultState =
@@ -65,6 +107,8 @@ export type MatchResultState =
       iConfirmed: boolean;
       /** My rating change from elo_history; 'loading' or 'failed' until known. */
       change: EloChange | 'loading' | 'failed';
+      /** False for a casual King of the Court game: no Elo. Default true. */
+      ranked?: boolean;
     }
   | {
       kind: 'disputed';
@@ -75,6 +119,8 @@ export type MatchResultState =
 
 interface MatchResultScreenViewProps {
   state: MatchResultState;
+  /** Default 'direct' (1v1). */
+  variant?: ResultVariant;
   onBack: () => void;
   onRetry: () => void;
   onPickWinner: (userId: string) => void;
@@ -82,7 +128,7 @@ interface MatchResultScreenViewProps {
   onConfirm: () => void;
   /** Asks first (the screen shows the question), then disputes. */
   onDispute: () => void;
-  /** VIEW MY PROFILE: the Profile tab. */
+  /** The outcome's button: VIEW MY PROFILE (1v1) or BACK TO RUN (KOTC). */
   onViewProfile: () => void;
 }
 
@@ -100,20 +146,30 @@ interface MatchResultScreenViewProps {
  * wording follows that. Left out: the match id ("DIRECT-001"), the rank tier
  * under the Elo (see PlayerRow), the waiting frame's DEMO buttons and VIEW MY
  * RESULT, and the fake status bar. Added: the Elo stakes (Use Case 4).
+ *
+ * variant 'kotc' is the same screens for a King of the Court game
+ * (KotcResultScreen): its own header and wording (COPY), BACK TO RUN, and
+ * casual games with no Elo.
  */
-export function MatchResultScreenView({state, onBack, ...actions}: MatchResultScreenViewProps) {
+export function MatchResultScreenView({
+  state,
+  variant = 'direct',
+  onBack,
+  ...actions
+}: MatchResultScreenViewProps) {
+  const copy = COPY[variant];
   return (
     // Bottom edge left out: the tab bar already sits above the home bar.
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <ScreenHeader title="DIRECT 1V1 / RESULTS" onBack={onBack} />
-      <Body state={state} {...actions} />
+      <ScreenHeader title={copy.header} onBack={onBack} />
+      <Body state={state} copy={copy} {...actions} />
     </SafeAreaView>
   );
 }
 
-type BodyProps = Omit<MatchResultScreenViewProps, 'onBack'>;
+type BodyProps = Omit<MatchResultScreenViewProps, 'onBack' | 'variant'> & {copy: Copy};
 
-function Body({state, onRetry, onPickWinner, onSubmit, onConfirm, onDispute, onViewProfile}: BodyProps) {
+function Body({state, copy, onRetry, onPickWinner, onSubmit, onConfirm, onDispute, onViewProfile}: BodyProps) {
   switch (state.kind) {
     case 'loading':
       return (
@@ -131,13 +187,13 @@ function Body({state, onRetry, onPickWinner, onSubmit, onConfirm, onDispute, onV
     case 'report':
       return <Report state={state} onPickWinner={onPickWinner} onSubmit={onSubmit} />;
     case 'waiting':
-      return <Waiting state={state} />;
+      return <Waiting state={state} copy={copy} />;
     case 'confirm':
-      return <Confirm state={state} onConfirm={onConfirm} onDispute={onDispute} />;
+      return <Confirm state={state} copy={copy} onConfirm={onConfirm} onDispute={onDispute} />;
     case 'result':
-      return <Outcome {...resultText(state)} onViewProfile={onViewProfile} />;
+      return <Outcome {...resultText(state)} copy={copy} onViewProfile={onViewProfile} />;
     case 'disputed':
-      return <Outcome {...disputedText(state)} onViewProfile={onViewProfile} />;
+      return <Outcome {...disputedText(state, copy)} copy={copy} onViewProfile={onViewProfile} />;
   }
 }
 
@@ -225,6 +281,8 @@ function StakesLine({stakes}: {stakes: StakesState}) {
       return <Text style={styles.body}>Loading Elo stakes…</Text>;
     case 'failed':
       return <Text style={styles.body}>Couldn&apos;t load the Elo stakes.</Text>;
+    case 'none':
+      return null;
     case 'loaded':
       return (
         <Text
@@ -238,7 +296,7 @@ function StakesLine({stakes}: {stakes: StakesState}) {
 
 // ---------- Waiting for the opponent ----------
 
-function Waiting({state}: {state: Extract<MatchResultState, {kind: 'waiting'}>}) {
+function Waiting({state, copy}: {state: Extract<MatchResultState, {kind: 'waiting'}>; copy: Copy}) {
   const {me, opponent, winnerId, autoConfirmText} = state;
   const opponentFirst = firstName(opponent.realName);
   const winnerName = winnerId === me.userId ? me.realName : opponent.realName;
@@ -255,7 +313,7 @@ function Waiting({state}: {state: Extract<MatchResultState, {kind: 'waiting'}>})
       </View>
 
       <Text style={styles.body}>
-        {opponentFirst} confirms or disputes your result. Elo changes only once it&apos;s confirmed.
+        {opponentFirst} confirms or disputes your result. {copy.waitingNext}
       </Text>
       {autoConfirmText ? <Text style={styles.meta}>{autoConfirmText}.</Text> : null}
     </ScrollView>
@@ -266,11 +324,12 @@ function Waiting({state}: {state: Extract<MatchResultState, {kind: 'waiting'}>})
 
 interface ConfirmProps {
   state: Extract<MatchResultState, {kind: 'confirm'}>;
+  copy: Copy;
   onConfirm: () => void;
   onDispute: () => void;
 }
 
-function Confirm({state, onConfirm, onDispute}: ConfirmProps) {
+function Confirm({state, copy, onConfirm, onDispute}: ConfirmProps) {
   const {me, opponent, winnerId, stakes, busy, actionError, notice} = state;
   const iWon = winnerId === me.userId;
   const winnerName = iWon ? me.realName : opponent.realName;
@@ -291,9 +350,7 @@ function Confirm({state, onConfirm, onDispute}: ConfirmProps) {
         </View>
 
         <EloIfConfirmed stakes={stakes} iWon={iWon} />
-        <Text style={styles.body}>
-          Confirm if this is right. Disputing is final: the game won&apos;t count.
-        </Text>
+        <Text style={styles.body}>{copy.disputeNote}</Text>
         {actionError ? <ErrorMessage message={actionError} /> : null}
       </ScrollView>
 
@@ -323,6 +380,8 @@ function EloIfConfirmed({stakes, iWon}: {stakes: StakesState; iWon: boolean}) {
       return <Text style={styles.body}>Loading Elo stakes…</Text>;
     case 'failed':
       return <Text style={styles.body}>Couldn&apos;t load the Elo stakes.</Text>;
+    case 'none':
+      return null;
     case 'loaded': {
       const change = iWon ? stakes.stakes.win : stakes.stakes.lose;
       const text = change >= 0 ? `+${change}` : `${change}`;
@@ -346,7 +405,7 @@ interface OutcomeText {
 }
 
 function resultText(state: Extract<MatchResultState, {kind: 'result'}>): OutcomeText {
-  const {me, opponent, winnerId, iConfirmed, change} = state;
+  const {me, opponent, winnerId, iConfirmed, change, ranked = true} = state;
   const iWon = winnerId === me.userId;
   const opponentFirst = firstName(opponent.realName);
   const base = {
@@ -354,6 +413,9 @@ function resultText(state: Extract<MatchResultState, {kind: 'result'}>): Outcome
     outcome: iWon ? 'YOU WON' : `${opponentFirst.toUpperCase()} WON`,
     explanation: iConfirmed ? 'You confirmed the result.' : `${opponentFirst} confirmed the result.`,
   };
+  if (!ranked) {
+    return {...base, impact: null, detail: 'Casual game: no Elo change.'};
+  }
   if (change === 'loading') {
     return {...base, impact: null, detail: 'Loading your Elo change…'};
   }
@@ -367,27 +429,28 @@ function resultText(state: Extract<MatchResultState, {kind: 'result'}>): Outcome
   };
 }
 
-function disputedText(state: Extract<MatchResultState, {kind: 'disputed'}>): OutcomeText {
+function disputedText(state: Extract<MatchResultState, {kind: 'disputed'}>, copy: Copy): OutcomeText {
   const opponentFirst = firstName(state.opponent.realName);
   return {
     title: 'RESULT DISPUTED',
     outcome: 'NO RESULT',
     explanation: state.iDisputed ? 'You disputed the result.' : `${opponentFirst} disputed the result.`,
     impact: '0 ELO CHANGE',
-    detail: "The game doesn't count. Neither rating nor ranked record changed.",
+    detail: copy.disputedDetail,
   };
 }
 
 interface OutcomeProps extends OutcomeText {
+  copy: Copy;
   onViewProfile: () => void;
 }
 
 /** The match is settled: who won (or no result), and what it did to my Elo. */
-function Outcome({title, outcome, explanation, impact, detail, onViewProfile}: OutcomeProps) {
+function Outcome({title, outcome, explanation, impact, detail, copy, onViewProfile}: OutcomeProps) {
   return (
     <>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        <Text style={styles.eyebrow}>DIRECT MATCH CLOSED</Text>
+        <Text style={styles.eyebrow}>{copy.closed}</Text>
         <Text accessibilityRole="header" style={styles.title}>
           {title}
         </Text>
@@ -398,7 +461,7 @@ function Outcome({title, outcome, explanation, impact, detail, onViewProfile}: O
       </ScrollView>
 
       <View style={styles.footer}>
-        <MotionButton label="VIEW MY PROFILE" onPress={onViewProfile} />
+        <MotionButton label={copy.outcomeButton} onPress={onViewProfile} />
       </View>
     </>
   );

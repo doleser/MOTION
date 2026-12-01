@@ -151,3 +151,37 @@ export async function getMyEloChange(gameId: number): Promise<EloChange | null> 
   }
   return data && data.game_id !== null ? toChange({...data, game_id: data.game_id}) : null;
 }
+
+/** A game's status and winner, for a player who played in it. */
+export interface GameOutcome {
+  id: number;
+  ranked: boolean;
+  status: 'pending' | 'confirmed' | 'voided';
+  /** null while the game has no players attached (shouldn't happen). */
+  winnerId: string | null;
+  reportedBy: string | null;
+}
+
+/**
+ * Where a game stands, read from games and game_players (players can read
+ * only games they played in). King of the Court uses it to tell a confirmed
+ * game from a disputed one after the result leaves the session.
+ */
+export async function getGameOutcome(gameId: number): Promise<GameOutcome> {
+  const {data, error} = await supabase
+    .from('games')
+    .select('game_id, ranked, status, winning_side, reported_by, game_players(user_id, side)')
+    .eq('game_id', gameId)
+    .single();
+  if (error) {
+    throw error;
+  }
+  const winner = data.game_players.find((p) => p.side === data.winning_side);
+  return {
+    id: data.game_id,
+    ranked: data.ranked,
+    status: data.status as GameOutcome['status'],
+    winnerId: winner?.user_id ?? null,
+    reportedBy: data.reported_by,
+  };
+}
