@@ -54,7 +54,10 @@ export type ServiceErrorCode =
   | 'kotc_not_up_next'
   | 'kotc_not_playing'
   | 'kotc_winner_not_playing'
-  | 'kotc_result_already_reported';
+  | 'kotc_result_already_reported'
+  // Blocking and reporting (blocks.ts, reports.ts)
+  | 'invalid_report_reason'
+  | 'already_reported';
 
 export class ServiceError extends Error {
   readonly code: ServiceErrorCode;
@@ -175,6 +178,43 @@ export function fromCheckInError(error: PostgrestError): Error {
       return new ServiceError('already_checked_in', error.message);
     case 'Not checked in.':
       return new ServiceError('not_checked_in', error.message);
+    default:
+      return error;
+  }
+}
+
+/**
+ * Postgres errors from block_user, unblock_user, get_my_blocks, and report_user.
+ * 42501 with the exact sign-in message is not signed in. Other 42501 errors
+ * (permission denied) stay as the database returned them.
+ *
+ * The 22023 messages are listed at the top of the blocks and reports migrations.
+ * "You cannot block yourself." and "You cannot report yourself." are not mapped:
+ * the app never offers them, so they point at a bug on our side and show the
+ * generic message, like anything else that isn't listed here.
+ */
+export function fromSafetyError(error: PostgrestError): Error {
+  if (error.code === '42501' && error.message === 'Not signed in.') {
+    return new ServiceError('not_signed_in', 'You need to be signed in.');
+  }
+  if (error.code !== '22023') {
+    return error;
+  }
+  switch (error.message) {
+    case 'Player not found.':
+      return new ServiceError('player_not_found', "We couldn't find that player.");
+    case 'Reason is required.':
+      return new ServiceError('invalid_report_reason', 'Tell us what happened.');
+    case 'Reason is too long.':
+      return new ServiceError(
+        'invalid_report_reason',
+        'That reason is too long. Please shorten it.',
+      );
+    case 'Already reported.':
+      return new ServiceError(
+        'already_reported',
+        "You've already reported this player recently.",
+      );
     default:
       return error;
   }

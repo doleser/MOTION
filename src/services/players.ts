@@ -2,12 +2,12 @@
  * Players service: finding other players and reading their profiles.
  *
  *   - searchPlayers → search_players(p_query)
- *   - getPlayerProfile → reads the profiles table, plus player_record
- *     (getPlayerRecord in records.ts) for the record. TEMPORARY until a
- *     player_profile(p_user_id) database function exists: that one must
- *     also refuse when either player has blocked the other, which the
- *     profiles table can't check from the app.
+ *   - getPlayerProfile → player_profile(p_user_id), plus player_record
+ *     (getPlayerRecord in records.ts) for the record. player_profile refuses
+ *     when either player has blocked the other.
  */
+import type {PostgrestError} from '@supabase/supabase-js';
+
 import {fromPlayerSearchError, ServiceError} from './errors';
 import {getPlayerRecord, type PlayerRecord} from './records';
 import {parseSearchQuery} from './searchQuery';
@@ -71,15 +71,36 @@ export async function searchPlayers(query: string): Promise<PlayerSearchResult[]
   }));
 }
 
+interface PlayerProfileRow {
+  user_id: string;
+  real_name: string;
+  username: string;
+  elo: number;
+  open_to_challenges: boolean;
+}
+
+/**
+ * Turns a player_profile error into a ServiceError. 42501 with the exact
+ * sign-in message is not signed in; 22023 'Player not found.' is
+ * 'player_not_found'. Anything else is returned as is, so getErrorMessage
+ * shows the generic message.
+ */
+function fromPlayerProfileError(error: PostgrestError): Error {
+  if (error.code === '42501' && error.message === 'Not signed in.') {
+    return new ServiceError('not_signed_in', 'You need to be signed in.');
+  }
+  if (error.code === '22023' && error.message === 'Player not found.') {
+    return new ServiceError('player_not_found', "We couldn't find that player.");
+  }
+  return error;
+}
+
 /**
  * Another player's profile and record. Throws 'player_not_found' for an
- * unknown player or one who hasn't finished sign-up (the same players
- * search leaves out).
- *
- * TEMPORARY: reads the profiles table directly, which doesn't check blocks.
- * Switch to player_profile(p_user_id) once it exists; it must refuse (as
- * 'player_not_found') when either player has blocked the other, so a
- * blocked player's profile can't be opened from an old link or list.
+ * unknown player, one who hasn't finished sign-up (the same players search
+ * leaves out), or one who is blocked in either direction. The database gives
+ * the same answer for all three, so a blocked player can't tell a block from
+ * a missing profile.
  */
 export async function getPlayerProfile(userId: string): Promise<PlayerProfile> {
   const {data: {session}} = await supabase.auth.getSession();
@@ -87,28 +108,27 @@ export async function getPlayerProfile(userId: string): Promise<PlayerProfile> {
     throw new ServiceError('not_signed_in', 'You need to be signed in.');
   }
 
-  // Both at once: the record doesn't depend on the profile.
+  // Both at once: the record doesn't depend on the profile. If the profile is
+  // refused, that error wins (the record call never fails for an unknown player).
   const [{data, error}, record] = await Promise.all([
-    supabase
-      .from('profiles')
-      .select('user_id, real_name, username, elo, open_to_challenges')
-      .eq('user_id', userId)
-      .not('onboarded_at', 'is', null)
-      .maybeSingle(),
+    supabase.rpc('player_profile', {p_user_id: userId}),
     getPlayerRecord(userId),
   ]);
-  if (error) throw error;
-  // No row, or a profile search wouldn't show either.
-  if (!data || !data.username || !data.real_name) {
+  if (error) {
+    throw fromPlayerProfileError(error);
+  }
+  // A table function: always one row when it succeeds, but the type is a list.
+  const row = (data as PlayerProfileRow[] | null)?.[0];
+  if (!row) {
     throw new ServiceError('player_not_found', "We couldn't find that player.");
   }
 
   return {
-    userId: data.user_id,
-    realName: data.real_name,
-    username: data.username,
-    elo: data.elo,
-    openToChallenges: data.open_to_challenges,
+    userId: row.user_id,
+    realName: row.real_name,
+    username: row.username,
+    elo: row.elo,
+    openToChallenges: row.open_to_challenges,
     record,
   };
 }
