@@ -72,8 +72,13 @@ export type MapStackParamList = {
  * challenge IDs are numbers, like the other tables' IDs.
  */
 export type SearchStackParamList = {
-  /** Player search, with the challenges inbox icon in the top corner. */
-  SearchHome: undefined;
+  /**
+   * Player search, with the challenges inbox icon in the top corner. The
+   * profile sets `blockedUserId` and `blockedName` after blocking someone,
+   * which shows "Dev blocked" and drops them from the results. `reported`
+   * when they were reported too: "Report sent. Dev blocked."
+   */
+  SearchHome: {blockedUserId?: string; blockedName?: string; reported?: boolean} | undefined;
   /**
    * Another player's profile, opened from a search result. The challenge
    * sheet sets `challengeSentAt` (a timestamp) when it closes after sending,

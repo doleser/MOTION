@@ -3,6 +3,7 @@ import type {AuthError, PostgrestError} from '@supabase/supabase-js';
 import {
   fromAuthError,
   fromCompleteProfileError,
+  fromSafetyError,
   getErrorMessage,
   isServiceError,
   ServiceError,
@@ -95,5 +96,47 @@ describe('fromCompleteProfileError', () => {
     const result = fromCompleteProfileError(dbError('08006'), 'x');
     expect(result).not.toBeNull();
     expect(isServiceError(result)).toBe(false);
+  });
+});
+
+describe('fromSafetyError', () => {
+  it('maps the exact sign-in message to not_signed_in', () => {
+    expect(fromSafetyError(dbError('42501', 'Not signed in.'))).toMatchObject({
+      code: 'not_signed_in',
+      message: 'You need to be signed in.',
+    });
+  });
+
+  it('leaves a permission error as is, so it is not mistaken for a missing sign-in', () => {
+    const error = dbError('42501', 'permission denied for function report_user');
+    expect(fromSafetyError(error)).toBe(error);
+  });
+
+  it.each([
+    ['Player not found.', 'player_not_found', "We couldn't find that player."],
+    ['Reason is required.', 'invalid_report_reason', 'Tell us what happened.'],
+    [
+      'Reason is too long.',
+      'invalid_report_reason',
+      'That reason is too long. Please shorten it.',
+    ],
+    ['Already reported.', 'already_reported', "You've already reported this player recently."],
+  ])('maps "%s" to %s', (message, code, text) => {
+    expect(fromSafetyError(dbError('22023', message))).toMatchObject({code, message: text});
+  });
+
+  it.each([
+    'You cannot block yourself.',
+    'You cannot report yourself.',
+    'Something we never listed.',
+  ])('leaves "%s" generic, because it points at a bug on our side', (message) => {
+    const result = fromSafetyError(dbError('22023', message));
+    expect(isServiceError(result)).toBe(false);
+    expect(getErrorMessage(result)).toBe('Something went wrong. Please try again.');
+  });
+
+  it('leaves other database errors as is', () => {
+    const error = dbError('08006', 'connection failure');
+    expect(fromSafetyError(error)).toBe(error);
   });
 });
