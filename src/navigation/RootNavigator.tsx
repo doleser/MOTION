@@ -20,7 +20,10 @@ const RootStack = createNativeStackNavigator<RootStackParamList>();
  *
  * Exception: while sign-up is finishing (`isFinishingSignUp`), AuthStack
  * stays up even though the user is now signed in, so StartingElo can ask
- * for location permission before the map appears.
+ * for location permission and the first-time guide can show before the map
+ * appears. The guide's Got it ends it.
+ * It's only kept in memory: if the app is closed before Got it, it reopens
+ * on the map and the guide is skipped.
  * Only one group exists at once, so there's no "Back" from the tabs into
  * the sign-up screens.
  */
