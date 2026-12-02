@@ -10,7 +10,7 @@ export default defineConfig([
   expoConfig,
 
   {
-    ignores: ["dist/*"],
+    ignores: ["dist/*", "supabase/functions/**"],
   },
 
   {
