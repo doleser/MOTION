@@ -8,9 +8,10 @@ Each check lists what to do and what you should see. Mark each one **Pass** or *
 When a check fails, open a GitHub issue that names the check ID (for example `UC1-07`),
 the device, and what you saw, then link the issue in the Notes column.
 
-Use Case 3 needs the Nov 11 check-in and court migrations on hosted Supabase. Run
-`npx supabase@2.122.0 migration list --linked` first: the remote column should end at the
-same migration as `main`.
+Both use cases run against hosted Supabase. Run
+`npx supabase@2.122.0 migration list --linked` first: every migration on `main` should
+also show a remote version. If hosted has a migration that `main` doesn't, write it in the
+run's Notes.
 
 ## Before you start
 
@@ -22,7 +23,12 @@ same migration as `main`.
   saved. Ask Owen for access.
 - **Test accounts:** use addresses like `e2e-uc1-beginner-MMDD@example.com`. If Supabase
   rejects the domain, use a `+` alias of your own email. Every account in this run gets
-  the same password.
+  the same password. No email is sent, so the address doesn't need a real inbox.
+- **Hosted email setting:** in the Supabase dashboard, Authentication → Sign In / Providers
+  → Email → **Confirm email** must be off. If it's on, every **Create account** fails.
+- **Verify-email pop-up:** in Expo Go, every **Continue** on Sign up opens a placeholder
+  **VERIFY YOUR EMAIL** pop-up. Tap **DEMO / EMAIL VERIFIED** to go on. UC1-03 checks it
+  once; every other sign-up in this run goes through it the same way.
 - **Fresh install:** delete Expo Go's data for MOTION, or sign out, so the app opens on
   the Welcome screen.
 
@@ -41,8 +47,9 @@ select p.username, p.real_name, p.elo, p.open_to_challenges, p.position,
 
 Spec: [LIVING_DOC.md, Use Case 1](LIVING_DOC.md#use-case-1-a-new-player-creates-an-account-and-receives-a-starting-elo-so-they-can-use-motion).
 
-The app's sign-up order: Welcome → Sign up (name, email, password, 18+) → Username →
-Profile details → Home court → Experience → Starting Elo → location prompt → Map.
+The app's sign-up order: Welcome → Sign up (name, email, password, 18+) → VERIFY YOUR
+EMAIL pop-up (Expo Go only) → Username → Profile details → Home court → Experience →
+Starting Elo → Create account → location prompt → first-time guide → Map.
 
 ### Run date: ______ Tester: ______ Device / OS: ______ Commit: ______
 
@@ -52,15 +59,15 @@ Profile details → Home court → Experience → Starting Elo → location prom
 | --- | --- | --- | --- | --- |
 | UC1-01 | Open the app on a fresh install. | The Welcome screen shows a **Create Account** button and a way to log in. | | |
 | UC1-02 | Tap **Create Account**. Fill in name, email, and password, but leave the 18+ box unchecked. | **Continue** stays disabled until all three fields are filled and the box is checked. | | |
-| UC1-03 | Check the 18+ box and tap **Continue**. | The Username screen opens. | | |
+| UC1-03 | Check the 18+ box and tap **Continue**. Then tap **DEMO / EMAIL VERIFIED**. | After a short check, the **VERIFY YOUR EMAIL** pop-up opens with your email. After the demo button, it shows verified and the Username screen opens. No email arrives. | | |
 | UC1-04 | Type a free username, such as `e2e_beg_MMDD`. | After a short pause, the screen says the name is available, and **Next** is enabled. | | |
 | UC1-05 | Tap **Next**. On Profile details, pick a position, a height, and at least one play style, then go on. | The Home court screen opens with a list of courts from the database (the seeded UW courts). | | |
 | UC1-06 | Pick a home court and tap **Next**. | The Experience screen shows Beginner, Intermediate, and Advanced, plus **Skip this step**. **See my starting Elo** stays disabled until you pick one. | | |
 | UC1-07 | Pick **Beginner** and tap **See my starting Elo**. | The Starting Elo screen shows **400**, labeled provisional. The summary rows match what you entered: username, position and height, play styles, and home court. | | |
 | UC1-08 | Tap a summary row, such as Username, change the value, and come back. | The row shows the new value, and the other answers are still filled in. | | |
 | UC1-09 | Tap **Create account**. | A loading screen appears, then the app asks for location access. | | |
-| UC1-10 | Allow location. | The Map opens centered on your position, with nearby courts shown. | | |
-| UC1-11 | Open the Profile tab. | It shows the username, real name, **400** marked provisional, and a 0–0 record. | | |
+| UC1-10 | Allow location, then tap **GOT IT — FIND A COURT**. | The first-time guide opens after the location prompt. After the button, the Map opens centered on your position, with nearby courts shown. | | |
+| UC1-11 | Open the Profile tab. | It shows the username, real name, **400** (with no provisional label), and a 0–0 record. | | |
 | UC1-12 | In the SQL editor, run the profile query for this account. | `elo` = 400, `open_to_challenges` = true, `onboarded_at` is set, and the real name, position, height, tags, and home court match what you entered. | | |
 
 ### Starting Elo for each choice
@@ -80,7 +87,7 @@ same number.
 | ID | Do this | Expect | Pass/Fail | Notes |
 | --- | --- | --- | --- | --- |
 | UC1-16 | Sign up, skip Profile details, and tap **Skip for now** on Home court. | Starting Elo shows "Not added" for position, height, and play styles, and "No preference" for home court. In the database, `position`, `height_cm`, `tags`, and `home_court_id` are null. | | |
-| UC1-17 | On a simulator, sign up and **deny** location. | Sign-up still finishes, and the Map opens centered on UW. | | |
+| UC1-17 | On a simulator, sign up and **deny** location. | Sign-up still finishes. After the first-time guide, the Map opens centered on UW. | | |
 | UC1-18 | Close the app completely and reopen it. | You're still signed in, and the app opens on the Map, not Welcome. | | |
 | UC1-19 | On Profile, tap **Sign out**, then log in with the same email and password. | The Welcome screen appears after signing out. After logging in, the Map opens and Profile shows the same Elo. | | |
 
@@ -163,7 +170,7 @@ select ci.check_in_id, c.name as court, ci.checked_in_at, ci.expires_at, ci.chec
 | UC3-02 | Tap that court's pin. | A court card opens with the name and a live player count. | | |
 | UC3-03 | Open Court details. | It shows the court's details (lights, hoops, surface) and a **CHECK IN** button. | | |
 | UC3-04 | Tap **CHECK IN**. | The **CHECK IN AT THE COURT** sheet shows the court name, **VERIFY LOCATION**, and **NOT NOW**. | | |
-| UC3-05 | Tap **VERIFY LOCATION**. | **VERIFYING PROXIMITY** appears, then the checked-in court screen opens. | | |
+| UC3-05 | Tap **VERIFY LOCATION**. | **VERIFYING PROXIMITY** appears, then the checked-in court screen opens. It shows "✓ CHECKED IN · <court name>", a **KING OF THE COURT** section, and **WHO'S HERE** with only you in it. | | |
 | UC3-06 | Go back to the Map and look at this court. | The count is one higher than in UC3-02, without a refresh. | | |
 | UC3-07 | In the SQL editor, run the check-in query for A. | One row for this court: `checked_out_at` is null, and `expires_at` is about 3 hours after `checked_in_at`. There's no latitude or longitude column. | | |
 | UC3-08 | Signed in as B (signed out, or not at the court), watch the same court's count while A checks out and in again. | B's count updates live, but B can't see A's name. | | |
@@ -177,7 +184,7 @@ select ci.check_in_id, c.name as court, ci.checked_in_at, ci.expires_at, ci.chec
 | UC3-11 | Tap **CHECK IN**, then **NOT NOW**. | The sheet closes, and nothing is saved. | | |
 | UC3-12 | While checked in at court 1, open Court details for another court and check in (demo: **LOCATION: AT THE COURT**). | "Already checked in" asks you to **Switch**. Tapping **Switch** checks you out of court 1 and in at court 2. Each count changes by one. | | |
 | UC3-13 | Close and reopen the app while checked in. | The app still shows you checked in at that court (`get_my_check_in`). | | |
-| UC3-14 | Two players: A and B both check in at the same court. | The count is 2. The court card shows an average Elo, which is hidden with fewer than 2 players. (The checked-in screen doesn't list players yet; `get_court_players` is wired in `checkIns.ts` but not on the screen.) | | |
+| UC3-14 | Two players: A and B both check in at the same court. They have no 1v1 match together. Then B taps **START KING OF THE COURT** and starts a run. | The count is 2. The court card shows an average Elo, which is hidden with fewer than 2 players. Before B starts the run, A's **WHO'S HERE** lists only A. After, A sees B's run under **KING OF THE COURT** without a refresh. Once A leaves the page and comes back, **WHO'S HERE** lists B too. | | |
 
 ### Failure scenarios
 
@@ -189,7 +196,7 @@ select ci.check_in_id, c.name as court, ci.checked_in_at, ci.expires_at, ci.chec
 | UC3-18 | Airplane mode (or demo: **LOCATION: UNAVAILABLE**), then **VERIFY LOCATION**. | **CANNOT VERIFY RIGHT NOW**. Nothing changes, and the app doesn't crash. | | |
 | UC3-19 | In SQL, mark a court closed: `update public.courts set status = 'closed' where court_id = <id>;`. Then open its Court details. | **NOT AVAILABLE** instead of **CHECK IN**. Set the status back afterward. | | |
 | UC3-20 | Expiry: in SQL, set A's open check-in to `expires_at = now() - interval '1 minute'`. Wait up to 1 minute. | The cron job sets `checked_out_at`. The court count drops without A doing anything. Opening the court shows **CHECK-IN REQUIRED**. | | |
-| UC3-21 | Run `select jobname, schedule from cron.job;`. | `expire-check-ins` runs every minute (`* * * * *`). | | |
+| UC3-21 | Run `select jobname, schedule from cron.job;`. | `expire-check-ins` runs every minute (`* * * * *`). The other two jobs, `auto-confirm-results` and `kotc-expire-here`, aren't part of this check. | | |
 
 ### Where the app differs from the spec
 
@@ -197,7 +204,8 @@ select ci.check_in_id, c.name as court, ci.checked_in_at, ci.expires_at, ci.chec
 | --- | --- | --- |
 | Check-in is refused when the court is full | There's no player limit | |
 | Check in a whole team at once | One player at a time | |
-| The checked-in screen shows the type of runs | The players and the queue are a placeholder (README) | |
+| The checked-in screen shows the type of runs | Shows King of the Court runs: the King, the line, and who's here (#123). There's no other type of run. | |
+| Checked-in players can see everyone at the court | **WHO'S HERE** shows you, King of the Court players at that court, and your 1v1 opponent. Everyone else is only in the count. | |
 
 ### Results
 

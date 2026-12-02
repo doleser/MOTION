@@ -80,7 +80,6 @@ export function SearchScreenView({
             FIND PLAYERS
           </Text>
           <Text style={styles.body}>Find a friend. Check their record. Set up a 1v1.</Text>
-          <Text style={styles.meta}>Search profiles—not live locations.</Text>
 
           <MotionField
             label="USERNAME"
@@ -211,10 +210,6 @@ const styles = StyleSheet.create({
   },
   body: {
     ...typography.body,
-    color: colors.muted,
-  },
-  meta: {
-    ...typography.meta,
     color: colors.muted,
   },
   sectionLabel: {

@@ -45,7 +45,8 @@ const COPY: Record<ResultVariant, Copy> = {
     header: 'DIRECT 1V1 / RESULTS',
     closed: 'DIRECT MATCH CLOSED',
     waitingNext: 'Elo changes only once it’s confirmed.',
-    disputeNote: 'Confirm if this is right. Disputing is final: the game won’t count.',
+    // No "Confirm if this is right.": the CONFIRM RESULT button says it.
+    disputeNote: 'Disputing is final: the game won’t count.',
     disputedDetail: "The game doesn't count. Neither rating nor ranked record changed.",
     outcomeButton: 'VIEW MY PROFILE',
   },
@@ -235,7 +236,6 @@ function Report({state, onPickWinner, onSubmit}: ReportProps) {
         </View>
 
         <StakesLine stakes={stakes} />
-        {winnerId === null ? <Text style={styles.hint}>Choose the winner.</Text> : null}
         {submitError ? <ErrorMessage message={submitError} /> : null}
       </ScrollView>
 

@@ -1,4 +1,4 @@
-import {ActivityIndicator, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {ActivityIndicator, Pressable, ScrollView, StyleSheet, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 import {ErrorMessage} from '../../components/ErrorMessage';
@@ -16,7 +16,7 @@ import {Toast} from '../../components/Toast';
 import type {ChallengeStatus} from '../../services/challenges';
 import type {PlayerProfile} from '../../services/players';
 import {MAX_REPORT_REASON_LENGTH} from '../../services/reports';
-import {colors, sizes, spacing, typography} from '../../theme';
+import {colors, opacity, sizes, spacing, typography} from '../../theme';
 import {formatStreak, formatWinRate} from '../main/winRate';
 
 /** What the screen is showing. */
@@ -216,6 +216,21 @@ function firstName(realName: string): string {
   return realName.trim().split(/\s+/)[0] ?? realName;
 }
 
+/** The ••• in the header: opens Report / Block. Three dots, no icon file. */
+function MoreButton({onPress}: {onPress: () => void}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="More options"
+      onPress={onPress}
+      style={({pressed}) => [styles.more, pressed && styles.pressed]}>
+      <View style={styles.dot} />
+      <View style={styles.dot} />
+      <View style={styles.dot} />
+    </Pressable>
+  );
+}
+
 interface BodyProps {
   state: PlayerProfileState;
   onRetry: () => void;
@@ -257,7 +272,6 @@ function Body({state, onRetry, onChallenge}: BodyProps) {
           ]}
         />
         <RecentForm results={profile.record.recentResults} />
-        <Text style={styles.privacy}>PUBLIC PROFILE · CURRENT LOCATION IS PRIVATE</Text>
       </ScrollView>
 
       {/* Pinned above the tab bar (Figma); the profile scrolls behind it. */}
@@ -278,6 +292,9 @@ function Body({state, onRetry, onChallenge}: BodyProps) {
   );
 }
 
+/** The ••• dots. Not in Figma. */
+const DOT_SIZE = 4;
+const DOT_GAP = 3;
 /** The report box: about four lines. Not in Figma. */
 const REASON_HEIGHT = 112;
 
@@ -327,6 +344,24 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
     paddingBottom: spacing.md,
     textAlignVertical: 'top',
+  },
+  // A 44 x 44 tap area, like the back arrow.
+  more: {
+    width: sizes.touchTarget,
+    height: sizes.touchTarget,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: DOT_GAP,
+  },
+  dot: {
+    width: DOT_SIZE,
+    height: DOT_SIZE,
+    borderRadius: DOT_SIZE / 2,
+    backgroundColor: colors.text,
+  },
+  pressed: {
+    opacity: opacity.pressed,
   },
   // Figma: 16 above the button, 24 below it (above the tab bar).
   footer: {

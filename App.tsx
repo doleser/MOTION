@@ -13,6 +13,10 @@ import {SafeAreaProvider} from 'react-native-safe-area-context';
 import {FullScreenSpinner} from './src/components/FullScreenSpinner';
 import {RootNavigator} from './src/navigation/RootNavigator';
 import {AuthProvider} from './src/services/AuthContext';
+import {startCheckInPresence} from './src/services/checkInPresence';
+
+// Close a visit that has left the 150 m radius once the app is in front.
+startCheckInPresence();
 
 // Default export because index.ts (from the Expo template) imports it that way.
 export default function App() {
