@@ -1,9 +1,9 @@
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 import {StatusBar} from 'expo-status-bar';
-import {useCallback, useLayoutEffect, useState} from 'react';
+import {useCallback, useState} from 'react';
 import {Alert} from 'react-native';
 
-import type {MainTabScreenProps} from '../../navigation/types';
+import type {ProfileScreenProps} from '../../navigation/types';
 import {useAuth} from '../../services/AuthContext';
 import {signOut} from '../../services/auth';
 import {getErrorMessage} from '../../services/errors';
@@ -15,13 +15,16 @@ import {formatStreak, formatWinRate} from './winRate';
 const NOT_LOADED = '—';
 
 /**
- * The Profile tab: the signed-in player's own profile and Sign out.
+ * The Profile tab: the signed-in player's own profile, Sign out, and the ••• sheet
+ * that opens Blocked players.
  * ProfileScreenView draws the screen.
  */
-export function ProfileScreen({navigation}: MainTabScreenProps<'Profile'>) {
+export function ProfileScreen({navigation}: ProfileScreenProps<'ProfileHome'>) {
   const {profile} = useAuth();
   const [error, setError] = useState<string | null>(null);
   const [isSigningOut, setIsSigningOut] = useState(false);
+  // The ••• sheet with Blocked players.
+  const [menuOpen, setMenuOpen] = useState(false);
   // null until the first load finishes (or if it failed).
   const [record, setRecord] = useState<PlayerRecord | null>(null);
   const [recordError, setRecordError] = useState<string | null>(null);
@@ -51,12 +54,6 @@ export function ProfileScreen({navigation}: MainTabScreenProps<'Profile'>) {
       };
     }, [userId]),
   );
-
-  // The tab bar adds a plain white header to every tab. This screen draws
-  // its own (Figma), so hide that one here only.
-  useLayoutEffect(() => {
-    navigation.setOptions({headerShown: false});
-  }, [navigation]);
 
   // Tabs stay mounted when hidden, so only set the status bar while showing.
   const isFocused = useIsFocused();
@@ -98,6 +95,13 @@ export function ProfileScreen({navigation}: MainTabScreenProps<'Profile'>) {
         error={error ?? recordError}
         isSigningOut={isSigningOut}
         onSignOut={confirmSignOut}
+        menuOpen={menuOpen}
+        onOpenMenu={() => setMenuOpen(true)}
+        onCloseMenu={() => setMenuOpen(false)}
+        onOpenBlockedPlayers={() => {
+          setMenuOpen(false);
+          navigation.navigate('BlockedPlayers');
+        }}
       />
     </>
   );

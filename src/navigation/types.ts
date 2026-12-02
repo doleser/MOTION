@@ -54,7 +54,16 @@ export type MainTabParamList = {
   Map: NavigatorScreenParams<MapStackParamList> | undefined;
   /** Also a stack: player search and 1v1 challenges. */
   Search: NavigatorScreenParams<SearchStackParamList> | undefined;
-  Profile: undefined;
+  /** Also a stack: your profile, and the players you've blocked. */
+  Profile: NavigatorScreenParams<ProfileStackParamList> | undefined;
+};
+
+/** Screens inside the Profile tab. */
+export type ProfileStackParamList = {
+  /** Your own profile, with Sign out and ••• (Blocked players) in the header. */
+  ProfileHome: undefined;
+  /** The players you've blocked, each with Unblock. */
+  BlockedPlayers: undefined;
 };
 
 /** Screens inside the Map tab. */
@@ -132,6 +141,13 @@ export type SearchScreenProps<T extends keyof SearchStackParamList> =
   CompositeScreenProps<
     NativeStackScreenProps<SearchStackParamList, T>,
     MainTabScreenProps<'Search'>
+  >;
+
+/** Same as MapScreenProps, for the Profile tab's stack. */
+export type ProfileScreenProps<T extends keyof ProfileStackParamList> =
+  CompositeScreenProps<
+    NativeStackScreenProps<ProfileStackParamList, T>,
+    MainTabScreenProps<'Profile'>
   >;
 
 // Tells React Navigation our root param list, so the `useNavigation()` hook
