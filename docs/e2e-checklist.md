@@ -23,7 +23,12 @@ run's Notes.
   saved. Ask Owen for access.
 - **Test accounts:** use addresses like `e2e-uc1-beginner-MMDD@example.com`. If Supabase
   rejects the domain, use a `+` alias of your own email. Every account in this run gets
-  the same password.
+  the same password. No email is sent, so the address doesn't need a real inbox.
+- **Hosted email setting:** in the Supabase dashboard, Authentication → Sign In / Providers
+  → Email → **Confirm email** must be off. If it's on, every **Create account** fails.
+- **Verify-email pop-up:** in Expo Go, every **Continue** on Sign up opens a placeholder
+  **VERIFY YOUR EMAIL** pop-up. Tap **DEMO / EMAIL VERIFIED** to go on. UC1-03 checks it
+  once; every other sign-up in this run goes through it the same way.
 - **Fresh install:** delete Expo Go's data for MOTION, or sign out, so the app opens on
   the Welcome screen.
 
@@ -42,8 +47,9 @@ select p.username, p.real_name, p.elo, p.open_to_challenges, p.position,
 
 Spec: [LIVING_DOC.md, Use Case 1](LIVING_DOC.md#use-case-1-a-new-player-creates-an-account-and-receives-a-starting-elo-so-they-can-use-motion).
 
-The app's sign-up order: Welcome → Sign up (name, email, password, 18+) → Username →
-Profile details → Home court → Experience → Starting Elo → location prompt → Map.
+The app's sign-up order: Welcome → Sign up (name, email, password, 18+) → VERIFY YOUR
+EMAIL pop-up (Expo Go only) → Username → Profile details → Home court → Experience →
+Starting Elo → Create account → location prompt → first-time guide → Map.
 
 ### Run date: ______ Tester: ______ Device / OS: ______ Commit: ______
 
@@ -53,15 +59,15 @@ Profile details → Home court → Experience → Starting Elo → location prom
 | --- | --- | --- | --- | --- |
 | UC1-01 | Open the app on a fresh install. | The Welcome screen shows a **Create Account** button and a way to log in. | | |
 | UC1-02 | Tap **Create Account**. Fill in name, email, and password, but leave the 18+ box unchecked. | **Continue** stays disabled until all three fields are filled and the box is checked. | | |
-| UC1-03 | Check the 18+ box and tap **Continue**. | The Username screen opens. | | |
+| UC1-03 | Check the 18+ box and tap **Continue**. Then tap **DEMO / EMAIL VERIFIED**. | After a short check, the **VERIFY YOUR EMAIL** pop-up opens with your email. After the demo button, it shows verified and the Username screen opens. No email arrives. | | |
 | UC1-04 | Type a free username, such as `e2e_beg_MMDD`. | After a short pause, the screen says the name is available, and **Next** is enabled. | | |
 | UC1-05 | Tap **Next**. On Profile details, pick a position, a height, and at least one play style, then go on. | The Home court screen opens with a list of courts from the database (the seeded UW courts). | | |
 | UC1-06 | Pick a home court and tap **Next**. | The Experience screen shows Beginner, Intermediate, and Advanced, plus **Skip this step**. **See my starting Elo** stays disabled until you pick one. | | |
 | UC1-07 | Pick **Beginner** and tap **See my starting Elo**. | The Starting Elo screen shows **400**, labeled provisional. The summary rows match what you entered: username, position and height, play styles, and home court. | | |
 | UC1-08 | Tap a summary row, such as Username, change the value, and come back. | The row shows the new value, and the other answers are still filled in. | | |
 | UC1-09 | Tap **Create account**. | A loading screen appears, then the app asks for location access. | | |
-| UC1-10 | Allow location. | The Map opens centered on your position, with nearby courts shown. | | |
-| UC1-11 | Open the Profile tab. | It shows the username, real name, **400** marked provisional, and a 0–0 record. | | |
+| UC1-10 | Allow location, then tap **GOT IT — FIND A COURT**. | The first-time guide opens after the location prompt. After the button, the Map opens centered on your position, with nearby courts shown. | | |
+| UC1-11 | Open the Profile tab. | It shows the username, real name, **400** (with no provisional label), and a 0–0 record. | | |
 | UC1-12 | In the SQL editor, run the profile query for this account. | `elo` = 400, `open_to_challenges` = true, `onboarded_at` is set, and the real name, position, height, tags, and home court match what you entered. | | |
 
 ### Starting Elo for each choice
@@ -81,7 +87,7 @@ same number.
 | ID | Do this | Expect | Pass/Fail | Notes |
 | --- | --- | --- | --- | --- |
 | UC1-16 | Sign up, skip Profile details, and tap **Skip for now** on Home court. | Starting Elo shows "Not added" for position, height, and play styles, and "No preference" for home court. In the database, `position`, `height_cm`, `tags`, and `home_court_id` are null. | | |
-| UC1-17 | On a simulator, sign up and **deny** location. | Sign-up still finishes, and the Map opens centered on UW. | | |
+| UC1-17 | On a simulator, sign up and **deny** location. | Sign-up still finishes. After the first-time guide, the Map opens centered on UW. | | |
 | UC1-18 | Close the app completely and reopen it. | You're still signed in, and the app opens on the Map, not Welcome. | | |
 | UC1-19 | On Profile, tap **Sign out**, then log in with the same email and password. | The Welcome screen appears after signing out. After logging in, the Map opens and Profile shows the same Elo. | | |
 
