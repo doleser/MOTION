@@ -150,13 +150,14 @@ function Body({state, onRetry, onCheckIn, onStartMatch, starting, actionError, o
         <Text accessibilityRole="header" style={styles.title}>
           {ended ? 'MATCH TIME HAS PASSED.' : started ? 'MATCH STARTED.' : 'SEE YOU ON COURT.'}
         </Text>
-        <Text style={styles.body}>
-          {ended
-            ? `This match ended ${formatEnd(match)}.`
-            : started
-              ? 'Report who won when you finish.'
-              : 'Your matchup is saved. Both players check in at the meeting court before play.'}
-        </Text>
+        {/* Once started, no line here: the REPORT RESULT button says it. */}
+        {ended ? (
+          <Text style={styles.body}>This match ended {formatEnd(match)}.</Text>
+        ) : started ? null : (
+          <Text style={styles.body}>
+            Your matchup is saved. Both players check in at the meeting court before play.
+          </Text>
+        )}
 
         <PlayerRow
           realName={match.opponent.realName}

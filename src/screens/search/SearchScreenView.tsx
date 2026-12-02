@@ -213,10 +213,6 @@ const styles = StyleSheet.create({
     ...typography.body,
     color: colors.muted,
   },
-  meta: {
-    ...typography.meta,
-    color: colors.muted,
-  },
   sectionLabel: {
     ...typography.label,
     color: colors.muted,

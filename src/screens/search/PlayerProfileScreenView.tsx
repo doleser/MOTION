@@ -271,7 +271,6 @@ function Body({state, onRetry, onChallenge}: BodyProps) {
           ]}
         />
         <RecentForm results={profile.record.recentResults} />
-        <Text style={styles.privacy}>PUBLIC PROFILE · CURRENT LOCATION IS PRIVATE</Text>
       </ScrollView>
 
       {/* Pinned above the tab bar (Figma); the profile scrolls behind it. */}

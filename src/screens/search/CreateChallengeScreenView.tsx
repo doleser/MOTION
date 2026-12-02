@@ -180,10 +180,7 @@ function SheetBody(props: CreateChallengeScreenViewProps) {
         {props.ranked ? 'RANKED' : 'CASUAL'} 1V1 · {props.durationMinutes} MIN
       </Text>
       {props.ranked ? <StakesLine stakes={props.stakes} /> : null}
-      <Text style={styles.body}>
-        Invite them from anywhere. They accept the court and time; both players check in there
-        before playing.{props.ranked ? '' : ' No Elo changes.'}
-      </Text>
+      <Text style={styles.body}>Ranked changes your Elo. Casual is just for fun.</Text>
 
       <ErrorMessage message={props.sendError} />
       <MotionButton
