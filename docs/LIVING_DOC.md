@@ -13,11 +13,12 @@
 
 **Project artifacts:**
 
-- Github: <https://github.com/doleser/MOTION>
-- Living Document: <https://docs.google.com/document/d/1Iv4nRQnxfLWo1CbQmWadlzeJVDBckgoaqx1jzAAFiJE/edit?usp=sharing>
-- Figma: <https://www.figma.com/design/jTN8WKsfe4dxQ8Dpm8BvE6/MOTION-%E2%80%94-UI-DEMO?node-id=2-241&t=VWUW4ske8aWmPs3B-0>
+- MOTION Living Doc: <https://docs.google.com/document/d/1OS1WY_1IL6_StwLFAFapJgoJ0kooe2TsrqxzqifeNa0/edit?tab=t.0>
+- MOTION GitHub repository: <https://github.com/doleser/MOTION>
+- Setup instructions: <https://github.com/doleser/MOTION#set-up-and-run>
+- Player guide: <https://github.com/doleser/MOTION#short-user-guide>
+- MOTION Figma prototype: <https://www.figma.com/design/jTN8WKsfe4dxQ8Dpm8BvE6/MOTION-%E2%80%94-UI-DEMO?node-id=2-241&t=VWUW4ske8aWmPs3B-0>
 - MOTION project page: <https://doleser.github.io/MOTION/usability/>
-- Other links (to be added)
 
 **Communication Policy:**
 
@@ -30,11 +31,11 @@
 
 ## Abstract
 
-Motion is a mobile app for pickup basketball in Seattle. It shows basketball players which nearby courts are active right now and which friends are playing there. Players are able to check in at a court, track which court has “motion” and find details about a specific court. Players check in at a court, see live activity and court details, and play games that update an Elo rating. Users can see court info and player counts before checking in, but can only see who is playing after checking in at that same court. Motion takes all the guesswork out of trying to play pickup basketball.
+Motion is a mobile app for pickup basketball in Seattle. It shows basketball players which nearby courts are active right now. Players are able to check in at a court, track which court has “motion” and find details about a specific court. Players check in at a court, see live activity and court details, and play games that update an Elo rating. Users can see court info and player counts before checking in, but can only see who is playing after checking in at that same court. Motion takes all the guesswork out of trying to play pickup basketball.
 
 ## Goal
 
-Help pickup players answer three questions quickly: "Is anyone playing at a court near me?", "Where are my friends playing?", and "Can I find a game at my level?" The system lets users discover courts, see live activity, check in, challenge a similar-rated player, join or host King of the Court, and arrange a team match. We are focusing on 1v1s for the MVP. Team games, team creation, and filling open spots on the teams are planned for later. Earlier team-game descriptions are kept for reference.
+Help pickup players answer two questions quickly: "Is anyone playing at a court near me?" and "Can I find a game at my level?" The system lets users discover courts, see live activity, check in, challenge other players, and join or host King of the Court. We are focusing on 1v1s for the MVP. Team games, team creation, and filling open spots on the teams are planned for later. Earlier team-game descriptions are kept for reference.
 
 ## Current Practice
 
@@ -50,13 +51,13 @@ Most pickup games at parks are played through word of mouth or by just showing u
 
 ## Novelty
 
-Currently, there are no app that gives users
+Motion gives users
 
 1. Complete information about a court (double rim, lights, nets, etc)
 2. Real time activity updates
 3. An Elo rating system for competitive matches.
 
-Motion puts these pieces together. A player can see that a lit court nearby has enough people at a similar rating before leaving home. Motion would be the first to give players all the information they would need before showing up to play pickup basketball.
+Motion puts these pieces together. A player can see how many people have checked in at a nearby court before leaving home. Motion would be the first to give players all the information they would need before showing up to play pickup basketball.
 
 ## Effects
 
@@ -64,7 +65,7 @@ The first version is for Seattle. A player who is new to a neighborhood, or who 
 
 # 3. Use Cases (Functional Requirements)
 
-Team check-in, the team result variation, and Use cases 6 and 7 are future features. These earlier requirements are kept for reference.
+Team check-in, the team result variation, Use Cases 6 and 7, and finalized-result appeals in Use Case 8 are future features. These earlier requirements are kept for reference.
 
 ## Use Case 1: A new player creates an account and receives a starting Elo so they can use MOTION.
 
@@ -74,7 +75,7 @@ Team check-in, the team result variation, and Use cases 6 and 7 are future featu
 
 ### Secondary Actors
 
-- Sign-in provider (email and password)
+- Sign-in provider (email)
 - Location service
 
 ### Triggers
@@ -89,38 +90,38 @@ Team check-in, the team result variation, and Use cases 6 and 7 are future featu
 ### Postconditions (success scenario)
 
 - An account exists with a unique handle.
-- A provisional starting Elo is assigned in every mode, with its rank tier.
+- A provisional starting Elo is assigned.
 - Challenge availability is set to open to challenges.
 - The player is on the map with nearby courts shown.
 
 ### List of steps (success scenario)
 
 1. New player taps Create Account.
-2. New player enters their name, email, and password, and confirms they are 18 or older.
-3. System creates the account and signs the player in. (Email verification is off for the beta.)
-4. New player chooses a handle and optionally adds position, height, and play-style tags.
-5. System presents the skill self-assessment with 4 choices: (Beginner: “I’ve never played basketball”, Intermediate: “I know the rules and can keep score”, Advanced “I’ve played organized games”)
+2. New player enters their name, email, and password and confirms they are 18 or older.
+3. New player chooses a handle and optionally adds position, height, and play-style tags.
+4. New player can pick a home court.
+5. System presents the skill self-assessment with three choices (Beginner, Intermediate, and Advanced).
 6. New player completes the self-assessment. (Beginner: 400, Intermediate: 800, Advanced: 1200)
-7. System shows the starting Elo and rank tier, labeled provisional.
-8. New player grants location and notification access and picks a home court from nearby suggestions.
-9. System opens the map.
+7. System shows the starting Elo, labeled provisional.
+8. New player taps Create Account. System creates the account and asks for location access.
+9. System shows the first-time guide before opening the map.
 
 ### Extensions/variations of the success scenario
 
-- 2 alt - (Planned, #28) Player signs in with Apple or Google. Return to step 4.
-- 4 alt - Player skips the optional profile fields and can complete them later. Return to step 5.
-- 6 alt - Player skips the assessment. System assigns the default starting Elo of 800, the same as Intermediate. Return to step 7.
-- 8 alt - Player denies location access. System asks for a city or ZIP code to center the map. Return to step 9.
-- 8 alt - Player skips the home court and can set it later. Return to step 9.
+- 3 alt - Player skips the optional profile fields. Return to step 4.
+- 4 alt - Player skips the home court. Return to step 5.
+- 6 alt - Player skips the assessment. System assigns the default starting Elo of 800. Return to step 7.
+- 8 alt - Player denies location access. The map centers around UW. Return to step 9.
 
 ### Exceptions: failure conditions and scenarios
 
-- 1 - Player is under 18. Registration stops and no data is kept. Use case ends.
-- 2 - Email is already registered. System offers log in or account recovery. Use case ends.
-- 4 - Handle is taken. System shows available alternatives. Return to step 4.
-- 6 - Assessment answers are inconsistent or extreme. System limits the starting Elo to between 900 and 1500. Return to step 7.
+- 2 - Player is under 18. Registration stops. Use case ends.
+- 2 - Email is already registered. System asks the player to log in instead. Use case ends.
+- 3 - Handle is taken. System shows an available alternative. Return to step 3.
 
-## Use Case 2: A player arranges a ranked 1v1 with a similar-skill opponent at an agreed court and time.
+Release check before submitting. The Expo Go email screen currently simulates verification. Try a fresh signup on the grader’s setup.
+
+## Use Case 2: A player arranges a 1v1 with another player at an agreed court and time.
 
 ### Primary Actors
 
@@ -129,49 +130,45 @@ Team check-in, the team result variation, and Use cases 6 and 7 are future featu
 ### Secondary Actors
 
 - Challenged player
-- Calendar app
 
 ### Triggers
 
-- The challenger taps Challenge on an opponent's profile, a leaderboard row, or a court sheet.
+- The challenger taps Challenge to 1v1 on an opponent’s profile.
 
 ### Preconditions
 
-- The challenger is logged in, verified, and has completed placement.
-- The opponent has a verified account.
+- The challenger is logged in and has completed onboarding.
+- The opponent has an account.
 
 ### Postconditions (success scenario)
 
-- The challenge is accepted, with court, date and time, ranked setting, and score target.
-- Both players are told, can see the match, and receive reminders.
-- A calendar event exists for each player who allowed calendar access.
+- The challenge is accepted, with court, date and time, ranked setting, and match length.
+- Both players can see the match in the Challenges inbox.
 - Elo has not changed. Elo changes only after Use Case 4.
 
 ### List of steps (success scenario)
 
 1. Challenger opens the opponent's profile.
 2. System shows the opponent's Elo, rank, win rate, play style, and head-to-head record.
-3. Challenger taps Challenge and chooses ranked, court, date and time, and score target.
-4. System shows the Elo stakes (e.g., WIN +16 / LOSE -14).
+3. Challenger taps Challenge to 1v1 and chooses ranked or casual, court, date and time, and match length (15, 30, 45, or 60 minutes).
+4. System shows the Elo stakes for a ranked challenge.
 5. Challenger sends the challenge.
 6. System delivers the challenge to the challenged player.
 7. Challenged player reviews the details and accepts.
-8. System confirms to both players and adds the match to their calendars.
+8. Both players can see the accepted match in the Challenges inbox.
 
 ### Extensions/variations of the success scenario
 
-- 3 alt - Challenger chooses casual instead of ranked. System shows no Elo stakes in step 4, and result posting is optional. Return to step 5.
+- 3 alt - Challenger chooses casual instead of ranked. System shows no Elo stakes in step 4, and the app does not record a result. Return to step 5.
 
 ### Exceptions: failure conditions and scenarios
 
-- 3 - Chosen time conflicts with another scheduled match. System warns the challenger, who keeps the time or changes it. Return to step 3.
-- 5 - Opponent is not open to challenges. System offers to follow the player instead. Use case ends.
-- 5 - Elo gap is more than 150 points. System blocks the ranked challenge and suggests a casual challenge. Return to step 3 if the challenger switches to casual. Otherwise, use case ends.
-- 5 - A pending ranked challenge with this opponent already exists. System opens the existing challenge. Use case ends.
-- 5 - Opponent has blocked the challenger. System shows "player unavailable" without revealing the block. Use case ends.
-- 7 - Opponent declines. The pair cannot challenge each other again for 24 hours. Use case ends.
-- 7 - Opponent does not respond before the challenge expires (24 hours, or the scheduled start, whichever comes first). Return to step 3 if the challenger resends. Otherwise, use case ends.
-- 8 - Calendar access is denied. The match stays in the app with in-app reminders. Use case ends, except the calendar event.
+- 3 - Chosen time conflicts with another scheduled match. System rejects that time. Return to step 3.
+- 5 - Opponent is not open to challenges. Use case ends.
+- 5 - A pending challenge already exists between these players. System blocks the second invitation. Use case ends.
+- 5 - Opponent has blocked the challenger. System shows “player unavailable” without revealing the block. Use case ends.
+- 7 - Opponent declines. The challenger cannot send another invitation to that player for 24 hours. Use case ends.
+- 7 - Opponent does not respond before the challenge expires at its scheduled start. Use case ends.
 
 ## Use Case 3: User checks into a court
 
@@ -181,7 +178,7 @@ Team check-in, the team result variation, and Use cases 6 and 7 are future featu
 
 ### Triggers
 
-- When the user hits “join court”
+- When the user hits “Check In”
 
 ### Preconditions
 
@@ -192,15 +189,14 @@ Team check-in, the team result variation, and Use cases 6 and 7 are future featu
 ### Postconditions (success scenario)
 
 - After the user has checked into the app, the live counter increments.
-- The average Elo rating of the court updates.
 
 ### List of steps (success scenario)
 
-1. User arrives at a nearby court
-2. The app validates the location, ensuring the user is at the physical location
-3. User clicks on the location, and a “check-in” button pops up, alongside the live counter, the court’s average Elo rating, and the type of runs that are happening on the court.
-4. Adds the user to the court if all requirements pass (location, court availability)
-5. Live counter increments by one, and the average Elo rating of the location is updated.
+1. User arrives at a nearby court.
+2. User taps the court on the map and opens Court Details.
+3. User taps “Check In” and then “Verify Location.” The app checks they are within 150 meters of the court.
+4. User is checked in if the court is available and the location check passes.
+5. Live counter increments by one.
 
 ### Extensions/variations of the success scenario
 
@@ -211,7 +207,7 @@ Team check-in, the team result variation, and Use cases 6 and 7 are future featu
 
 - A court has no player limit. Check-in is not refused because other players are already there.
 - User tries to join the queue or court when they are not physically at the court.
-- The court is under renovation or closed, so users can check into the court. (We should display this information. Instead of the check-in button, we should have a “Not Available” button.)
+- The court is closed or unverified, so the app shows “Not Available” instead of the check-in button.
 
 ## Use Case 4: Players record who won so Elo and records update fairly.
 
@@ -229,39 +225,36 @@ Team check-in, the team result variation, and Use cases 6 and 7 are future featu
 
 ### Preconditions
 
-- A match has ended (See use cases 1, 3, 5)
-- No result for the match has been posted yet.
-- Both players are checked into the current session.
+- Players have played a ranked 1v1 or King of the Court game (see Use Cases 2 and 5). Both players check in at the meeting court before either player starts a ranked 1v1.
+- No result for the match has been posted yet. A direct ranked result can be reported up to 24 hours after the scheduled end, even after checkout.
 
 ### Postconditions (success scenario)
 
 - The result is reported.
 - For ranked games, Elo changes, win/loss, and match history are recorded
-- Any rank-tier changes are applied.
-- If match is over, both sides see a shareable result card and match summary
+- Both players see the result in the app
 
 ### List of steps (success scenario)
 
-1. Reporting player taps Post Result.
+1. Reporting player opens the result screen. Either player can report first.
 2. System asks who won.
 3. Reporting player selects the winner.
-4. System previews the Elo change, and the reporting player submits the result.
-5. System asks the other player to confirm.
+4. System previews the Elo change for a ranked game, and the reporting player submits the result.
+5. System asks the other player to confirm or dispute the result.
 6. Other player taps Confirm.
-7. System finalizes the result and applies the ELO changes.
-8. System shows both players a summary with the ELO change, rank movement, and a share card.
+7. System finalizes the result and applies the Elo changes for a ranked game.
+8. System shows both players the result and any Elo change.
 
 ### Extensions/variations of the success scenario
 
-- 7 alternative: The game is inside a session that continues (King of the Court) after a game is played. System only records the win/loss and does not show a result card, and ranked Elo is applied when that game is confirmed. Casual King of the Court still confirms and does not change Elo. End use case.
-- 4 alternative: The match is a casual 1v1. System does not change Elo, and there is no confirmation. Continue to step 8.
-- 3 alternative - Team match. A captain reports the winner, and the opposing captain confirms for the team. Return to step 7.
-- 3 alternative - both actors attempt to report the winner. If consistent, the system confirms. Continue with step 7.
+- 7 alternative: The game is inside a King of the Court session that continues after the game. Ranked Elo is applied when that game is confirmed. Casual King of the Court still confirms and does not change Elo. End use case.
+- 4 alternative: The match is a casual 1v1. The app does not record a result. End use case.
+- 3 alternative (future): In a team match a captain reports the winner, and the opposing captain confirms for the team. Return to step 7.
 
 ### Exceptions: failure conditions and scenarios
 
-- 6 - Confirming player does not respond within 24hr. System confirms the reported result automatically. A King of the Court game confirms after 5 minutes. Continue to step 7.
-- 6 - The confirming player disputes the winner or both players attempt to report a different winner. The system voids the match with no elo changes and issues a warning to both players. If this is a player’s 5th warning in the last month, the system blocks them from selecting or playing ranked games for a week. A King of the Court dispute does not warn and does not count toward that ban. End use case.
+- 6 - An unanswered result can auto-confirm after 24 hours for direct 1v1 or five minutes for King of the Court. Continue to step 7.
+- 6 - Confirming player disputes the winner. The system voids the match with no Elo or record changes. A player’s fifth direct 1v1 dispute in a month pauses new ranked challenges and starting or joining ranked King of the Court for a week. King of the Court disputes do not count toward that pause. End use case.
 
 ## Use Case 5: A group runs King of the Court at a court with a queue.
 
@@ -282,8 +275,7 @@ Team check-in, the team result variation, and Use cases 6 and 7 are future featu
 
 - Players are signed into the app
 - The player is checked in at the court
-- A player is in at most one session
-- Players must be physically at the location to check in, run king of the court, and inspect the queue.
+- A player is in at most one session. Players must be physically at the location to check in, run king of the court, and inspect the queue.
 
 ### Postconditions (success scenario)
 
@@ -293,31 +285,26 @@ Team check-in, the team result variation, and Use cases 6 and 7 are future featu
 
 ### List of steps (success scenario)
 
-1. Player selects king of the court on the app and starts a session. A checked-in player becomes king. The host name is display only.
-2. System opens the session and marks the court in progress. There is no join code.
-3. Friends join the session, and the system updates the list and queue accordingly. When a spot on court is open, the next waiting player has 2 minutes to tap "I'm here" and step on court. With the crown vacant, the first two waiting players are called together.
-4. The first two players play a game. The king and the player on court play. If the crown is vacant, the two players on court play.
-5. Winner reports the win and the loser confirms with one tap.
-6. The system records the win/loss, then the winner is deemed the king of the court, with a crown icon and current streak displayed. Ranked Elo moves when the game is confirmed.
-7. The winning player stays on the court, and the losing player goes to the back of the queue.
-8. The group repeats steps 4 to 7.
-9. The session ends when the king, the court, and the queue are all empty.
+1. Player selects king of the court on the app and starts a session. A checked-in player becomes king. The host name is display only. System opens the session and marks the court in progress. There is no join code.
+2. Friends join the session, and the system updates the list and queue accordingly. When a spot on court is open, the next waiting player has 2 minutes to tap "I'm here" and step on court. With the crown vacant, the first two waiting players are called together.
+3. The first two players play a game. The king and the player on court play. If the crown is vacant, the two players on court play.
+4. Either player reports who won, and the other player confirms or disputes the result.
+5. The winner is deemed the king of the court, with a crown icon and current streak displayed. Ranked Elo and the win/loss record update when the game is confirmed.
+6. The winning player stays on the court, and the losing player goes to the back of the queue.
+7. The group repeats steps 3 to 6.
+8. The session ends when the king, the court, and the queue are all empty.
 
 ### Extensions/variations of the success scenario
 
 - Additional players or friends want to join in on an in-progress session. They are able to enter the back of the queue to play. Players are also able to leave the queue if they are done playing without affecting the ongoing session.
-- The king leaves. The crown is vacant and the queue stays. There is no host transfer.
-- The session is casual. The result still confirms, and Elo does not change.
+- The king leaves. The crown is vacant and the queue stays. There is no host transfer. The session keeps its ranked or casual setting.
 
 ### Exceptions: failure conditions and scenarios
 
 - The called player misses "I'm here." The first miss sends them to the back. A second miss in a row removes them.
-- A player leaves, and fewer than 2 players remain. The session does not end while someone is king, on court, or waiting. It ends when it is empty.
-- A player leaves during a game. The system does not void the game.
+- A player leaves, and fewer than 2 players remain. The session does not end while someone is king, on court, or waiting. It ends when it is empty. A player leaves during a game. The system does not void the game. A match is not completed so nothing gets recorded, or if players disagree about a result. Then none of the recording happens. The host may not void the game. Both go to the back, and the crown is vacant. The dispute does not warn either player.
 - The winner has already left when the game confirms. Elo still moves, the loser goes to the back, and the crown stays vacant.
-- A match is not completed so nothing gets recorded, or if players disagree about a result. Then none of the recording happens. The host may not void the game. Both go to the back, and the crown is vacant. The dispute does not warn either player.
-- A player with a ranked ban cannot start or join a ranked session. They can still play a casual session, and a ban does not remove someone already in a session.
-- A player cannot check in and join King of the Court if they are far from the location. System displays a message notifying that the user cannot check in and join the queue.
+- A player cannot check in and join King of the Court if they are far from the location. System displays a message notifying that the user cannot check in and join the queue. A player with a ranked ban cannot start or join a ranked session. They can still play a casual session, and a ban does not remove someone already in a session.
 
 ## Use Case 6: A group with an open roster slot finds a compatible player so the game stays full
 
@@ -415,7 +402,7 @@ Team check-in, the team result variation, and Use cases 6 and 7 are future featu
 
 ### Extensions/variations of the success scenario
 
-- 4 alt - If Group A selects the “ranked” option when beginning their session, their session will indicate this, and the average ELO of Group B must be within 150 points of Group A’s for Group B to see and join the session. The session will show the stakes (e.g. WIN: +16 / LOSE - 14)
+- 4 alt - If Group A selects the “ranked” option when beginning their session, their session will indicate this, and the average ELO of Group B must be within 150 points of Group A’s for Group B to see and join the session. The session will show the stakes (e.g. WIN: +16 / LOSE -16 for an even match).
 - 6 alt - If the session is ranked, each member of the losing group will lose ELO while each member of the winning group will gain ELO based on the ELO distributions of both groups.
 
 ### Exceptions: failure conditions and scenarios
@@ -469,10 +456,9 @@ Team check-in, the team result variation, and Use cases 6 and 7 are future featu
 
 # 4. Non-Functional Requirements
 
-- Privacy is ensured and user data is secure. Users can see court info and player counts before checking in, but can only see who is playing after checking in at that same court. A player's real name, username, and Elo are part of their profile, which any signed-in user can see (for example, in player search); what stays private is where they are. Traffic uses HTTPS, and the entire database has row-level security.
+- Privacy is ensured and user data is secure. Users can see court info and player counts before checking in, but can only see who is playing after checking in at that same court. Traffic uses HTTPS, and the entire database has row-level security.
   - **To check:** a test account reads another user’s row and gets no coordinates.
-- Safety. Blocking and reporting is available and findable from a profile.
-  - **To check:** test with 10 subjects and assess whether they are all able to find and block/report a profile.
+- Safety. The backend has some blocking rules. Profile controls for blocking and reporting are future work.
 - Performance is up to par. While storing 500 courts, a search for courts returns a result within 1 second and the real time map displays within 1 second of opening it, both >95% of the time when connected to a 5G network. Check-ins are visible to other devices within 5 seconds.
   - **To check:** A test device assesses the timing of a query with 500 dummy locations stored, and checks court availability 5 seconds after a second device checks out the dummy location.
 - New users can sign up and check into a court in under 2 minutes.
@@ -480,7 +466,7 @@ Team check-in, the team result variation, and Use cases 6 and 7 are future featu
 
 # 5. External Requirements
 
-- Robust: The server rejects handles with abnormal symbols or outside of the 3-16 character range, impossible or out-of-range scores, and check-ins from outside a 150 meter radius. If the network drops and causes an action to fail (completing a check-in, sending an invite, posting results, sending chats), the panel stays on screen and the user is prompted to retry the action.
+- Robust: The server rejects handles with abnormal symbols or outside of the 3-16 character range, impossible or out-of-range scores, and check-ins from outside a 150 meter radius. If the network drops and causes an action to fail (checking in, sending a challenge, or posting a result), the panel stays on screen with an error and the user can retry the action.
   - **To check:** automated testing for all rejection cases above, including on airplane mode or disconnected from a signal. Invalid usernames and check-ins from outside 150 meters are tested. Network-drop retries are to be implemented.
 - Other people can run it: The Supabase project is already hosted, so a tester clones the repo, adds the hosted keys to `.env`, runs `npx expo start`, and scans the QR code it prints with Expo Go. No desktop build is required.
 - Building: the README covers cloning the repo, installing, the `.env` file, and starting the app with Expo.
@@ -642,17 +628,17 @@ We foresee that the most challenging part about this project is getting everythi
 
 |  | Week 1 | Week 2 | Week 3 | Week 4 | Week 5 | Week 6 | Week 7 | Week 8 |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| UI/UX (Reed) | Tech Stack Finalized **(2-4 hours) COMPLETE** | Complete Screen Mockups and Navigation in FIGMA **(6-8 hours) COMPLETE** | Finalize all the UI Components and Hand Off Designs to Frontend Team **(6-8 hours)**  | Work with Frontend team to Complete UI For One Full Use Case and Help with UI Fixes **(6-8 hours)** | Initial Usability Testing,  Identify UI issues and Write User Guides  **(4-6 hours)** | Debugged, Product Ready for User Feedback  **(4-6 hours)** | Implement Feedback & Nice-To-Haves via CI/CD **(4-6 hours)** | Final UI Testing,, Debugging, Deployment! **(4-6 hours)** |
+| UI/UX (Reed) | Tech Stack Finalized **(2-4 hours) COMPLETE** | Complete Screen Mockups and Navigation in FIGMA **(6-8 hours) COMPLETE** | Finalize all the UI Components and Hand Off Designs to Frontend Team **(6-8 hours) COMPLETE** | Work with Frontend team to Complete UI For One Full Use Case and Help with UI Fixes **(6-8 hours) COMPLETE** | Initial Usability Testing,  Identify UI issues and Write User Guides **(4-6 hours) COMPLETE** | Debugged, Product Ready for User Feedback **(4-6 hours) COMPLETE** | Implement Feedback & Nice-To-Haves via CI/CD **(4-6 hours) COMPLETE** | Final UI Testing,, Debugging, Deployment! **(4-6 hours) COMPLETE** |
 | Frontend, map (Daniel) | Expo app scaffolded with navigation **(2-4 hours)** | Map renders seeded courts **(2-4 hours)** | Court sheet and check-in screens (Use Case 6) **(3-5 hours)** | Live markers for courts on screen **(3-5 hours)** | Check-in edge states **(4-6 hours)** | Map and court sheet covered by end-to-end tests **(4-6 hours)** | Implement Feedback & Nice-To-Haves via CI/CD **(5-7 hours)** | Final Tests, Debugging, Deployment! **(4-6 hours)** |
 | Frontend, games (Johnny) | Navigation shell **(2 hours) Done** | Auth screens against the auth stub **(2-4 hours) In progress**  | Sign-up flow (Use Case 4) **(4-6 hours)**  | 1v1 challenge and post-result screens (Use Cases 1, 7) **(4-6 hours)** | King of the Court and fill-a-spot screens (Use Cases 3, 2) **(4-6 hours)** | Team match screens (Use Case 5), with end-to-end tests passing **(4-6 hours)** | Implement Feedback & Nice-To-Haves via CI/CD **(6-8 hours hours)** | Final Tests, Debugging, Deployment! **(4-6 hours)** |
-| Backend, contract (Joonho) | Supabase client and generated types **(2 hours) Complete** | Auth complete **(4-6 hours) In Progress** | Challenge and team-match function signatures on main **(2-4 hours)** | Challenge and result functions the screens call **(4-6 hours)** | Team-match functions **(4-6 hours)** | Contract covered by end-to-end tests **(6-8 hours)** | Implement Feedback & Nice-To-Haves via CI/CD **(4-6 hours)** | Final Tests, Debugging, Deployment! **(4-6 hours)** |
-| Backend, live state (Jace) | Function layout for game rules **(2 hours)** | Check-in validation stub **(4 hours)** | Check-in expiry and automatic check-out **(4-6 hours)** | Check-in the app can call: reject a reading outside 150 meters, check out, and close an expired open row **(5 hours)** | Elo and result confirmation **(5 hours)** | Full 1v1 game backend **(5 hours)** | King of the Court session and queue (5 hours). Live-state rules covered by tests (4 hours) and Implement Feedback & Nice-To-Haves via CI/CD **(4-6 hours)** | Final Tests, Debugging, Deployment! **(6-8 hours)** |
+| Backend, contract (Joonho) | Supabase client and generated types **(2 hours) COMPLETE** | Auth complete **(4-6 hours) COMPLETE** | Connect court services to Supabase RPCs **(4-6 hours) COMPLETE** | Confirm Still Here functions and match history stub **(3-5 hours) COMPLETE** | PR Reviews, rescoped backend goals **(4-6 hours) COMPLETE** | Blocking + reporting functions **(4-6 hours) COMPLETE** | Email verification, functions, connect database functions to components **(6-8 hours) COMPLETE** | Final Tests, Debugging, Deployment! **(4-6 hours) COMPLETE** |
+| Backend, live state (Jace) | Function layout for game rules **(2 hours) COMPLETE** | Check-in validation stub **(4 hours) COMPLETE** | Check-in expiry and automatic check-out **(4-6 hours) COMPLETE** | Check-in the app can call: reject a reading outside 150 meters, check out, and close an expired open row **(5 hours) COMPLETE** | Elo and result confirmation **(5 hours) COMPLETE** | Full 1v1 game backend **(5 hours) COMPLETE** | King of the Court session and queue (5 hours). Live-state rules covered by tests (4 hours) and Implement Feedback & Nice-To-Haves via CI/CD **(4-6 hours) COMPLETE** | Final Tests, Debugging, Deployment! **(6-8 hours) In progress** |
 | PM (Owen) | Tech Stack Finalized **(2-3 hours) Complete** | Set up basic CI **(4-6 hours) Complete** | Add Database to CI, run first tests **(5-7 hours) In Progress** | Write E2E checklist **(4-6 hours)** | Run E2E checklist **(6-8 hours)** | Recruit testers & Prep Usability Protocol **(4-6 hours)** | Run Usability tests & Document Feedback **(6-8 Hours)** | Write README & Prep Demo **(4-6 hours)** |
 | Database (Owen) | Draft Schema **(2-3 hours) Complete** | Write Migrations **(4-6 hours) Complete** | RLS Policies & PostGIS Queries Implemented **(5-7 hours) IP** | Configure Realtime & Review Seed Import **(3-4 hours)** | Fix Database bugs **(3-5 hours)** | Measure Performance against NFR standards **(2-4 hours)** | Migrate Feedback Changes **(3-5 hours)** | Deploy Production Database **(2-4 hours)** |
 
 **Initial User Testing and Success Checks**
 
-Weeks 5-7: Reed and Owen will test with ten users alongside end-to-end testing. We’ll track check-ins, queue joins, completed games, repeat use, and where users need help. If users can’t finish the main flow without help we will fix it and test again.
+Weeks 5-7: Reed and Owen will test with users alongside end-to-end testing. We’ll track check-ins, queue joins, completed games, repeat use, and where users need help. If users can’t finish the main flow without help we will fix it and test again.
 
 ## External Milestones
 
@@ -798,11 +784,11 @@ flowchart LR
   - **Map data module:** Gets nearby courts including names, status, player counts, and distances. Also receives activity updates so the map stays current.
   - **Court data module:** Gets updates when checkins or sessions change and updates the court info shown on the screen .
   - **Check-in data module:** Sends selected court and user’s location to the Check-in component. Returns the check in status or an error to the screen and sends the user's response to “still here?” back. The data module handles communication, while the Check-in component checks the location and manages check-ins and check-outs.
-  - **Results data module:** Sends the match and winner to Rating. Returns the Elo preview, the updated rating, or the voided result and warning to the screen.
+  - **Results data module:** Sends the match and winner to Rating. Returns the Elo preview, updated rating, or the voided result and warning to the screen.
   - **King of the Court data module:** Sends session request to Court session and returns the player’s place in the queue to the screen. The court session manages the queue, crown, and streak.
   - **Team data module (Future):** Sends the session and requested format to Team match. It returns the new team size or an error if the change is not allowed.
 - **Supabase Auth**: Email, Apple, and Google sign-in. Sits between the frontend and database and provides an API to process and store user authentication info in the database.
-- **Check-in:** Accepts a reading within 150 meters, closes the check-in when a reading is outside that radius, expires a check-in after 3 hours, and asks "Still here?" when readings stop. It stores which court and when, never a coordinate.
+- **Check-in:** Accepts a reading within 150 meters and expires a check-in after 3 hours. It stores which court and when, never a coordinate.
 - **Rating:** The only writer of ratings and rating history. It previews and applies the logistic Elo rule under Architecture decisions when a result is confirmed, including each confirmed ranked King of the Court game. A dispute voids the match and writes a warning. A King of the Court dispute does not warn and does not count toward that ban.
 - **Court session:** Keeps the King of the Court queue, the crown, and the streak. Several sessions can run at one court. A session ends when it is empty. It does not compute Elo. Rating runs when a ranked game in the session is confirmed.
 - **Postgres and PostGIS:** Tables, indexes, and row-level security. The `nearby_courts` query answers "what is near me?"
@@ -853,7 +839,7 @@ flowchart LR
 
 ## Data storage
 
-- **Overview.** MOTION stores user accounts and profiles, basketball courts and their features, check-ins, social links (friends, blocks, reports), challenges, sessions, games, appeals, and Elo history. A disputed game is recorded on the game, and a ranked ban is recorded on the profile. Our expected scale is about 100 courts and tens of users. Tens of users is a rough estimate for testing and early use. We’re starting small with a focus on people around UW, then plan to grow within Seattle.
+- **Overview.** MOTION stores user accounts and profiles, basketball courts and their features, check-ins, social links (friends, blocks, reports), challenges, sessions, games, appeals, and Elo history. Our expected scale is about 100 courts and tens of users. Tens of users is a rough estimate for testing and early use. We’re starting small with a focus on people around UW, then plan to grow within Seattle.
 
 ### Storage approach:
 
@@ -882,12 +868,13 @@ The MVP uses King of the Court sessions. A court can run several at once. Team m
 | **blocks** | PK(blocker_id, blocked_id) → profiles | Users a player has blocked; hides each from the other. |
 | **reports** | reporter_id, reported_id → profiles, reason | Reports of a player, kept for review. |
 | **challenges** | challenger_id, opponent_id → profiles, court_id → courts, scheduled_at, ranked, status | A proposed 1v1 game and its response. |
-| **sessions** | court_id → courts, session_number, host_id → profiles, ranked, king_id → profiles, king_streak, ended_at | One running King of the Court session. Several may share a court. session_number is the lowest free number at that court. The host name is display only. |
+| **sessions** | court_id → courts, host_id → profiles, session_number, ranked, king_id, king_streak, ended_at | One running King of the Court session. Several may share a court. session_number is the lowest free number at that court. The host name is display only. |
 | **session_players** | PK(session_id, user_id), state, queue_position, here_deadline, missed_here_count, left_at, left_reason | Players in a session. queue_position is the line order. A player has one active session. |
-| **games** | court_id → courts, session_id (nullable) → sessions, challenge_id (nullable, UNIQUE), ranked, status, winning_side, reported_by → profiles, disputed_at | One played game, from a challenge or a King of the Court session. Pending until the other side confirms. The result is who won. |
+| **games** | court_id → courts, session_id (nullable), challenge_id (nullable, UNIQUE), ranked, status, winning_side, reported_by → profiles, disputed_at | One played game, from a challenge or a King of the Court session. Pending until the other side confirms. The result is who won. disputed_at records a voided dispute. |
 | **game_players** | PK(game_id, user_id), side | Who played in each game and on which side. |
 | **appeals** | game_id → games, appellant_id → profiles, requested_outcome, status | Appeals of a finalized result,  time-outs are counted from rejected appeals. |
-| **elo_history** | history_id PK, user_id → profiles, game_id, elo_before, elo_after | Each rating change and the game that caused it. |
+| **warnings** | user_id → profiles, game_id → games | Not stored as its own table. A voided dispute is games.disputed_at. A ranked ban is profiles.ranked_banned_until. A King of the Court dispute does not move the ban. |
+| **elo_history** | history_id PK, user_id → profiles, game_id, elo_before, elo_after | Each rating change. It points at the game, including a King of the Court game. |
 
 ## Assumptions
 
@@ -927,9 +914,9 @@ We plan to organize the frontend into the following folders:
 - **Log-in / Sign-Up Screen:** Allows the user to create an account, log in, set up their profile, and receive a self-assessed Elo rating.
 - **Map Screen:** Displays nearby courts, with player counts, and live activity.
 - **Court Details Screen:** Overview of the court and its features. Users can see the number of players checked in, but can only see their usernames and information after checking in at the same court. The app checks the user’s location to make sure they are close enough before allowing them to check in. This helps protect players’ privacy by only showing who is there to other players who are also at the court.
-- **Profile Screen**: Displays username, rank, ELO, win/loss record, streaks, and match history. Users will be able to view other player’s profiles, and also edit their own information.  Users can also block or report another player from that player’s profile.
+- **Profile Screen**: Displays username, Elo, win/loss record, streaks, and recent form. Users can view other players’ profiles. Users will be able to view other player’s profiles, and also edit their own information. Users can also block or report another player from that player’s profile.
 - **King of Court Screen**: Displays active sessions, with the current winner(King of the Court) and their streak. Also, there is the queue you can enter to join in on the competition. The queue displays who is waiting in order, as well as the elo of each player. Player usernames, Elo, and other player info are only visible to users who are checked in at the same court.
-- **Match Results Screen:** Allows players to report and confirm game results, submit appeals, and respond to appeals from other players. Displays updated Elo and win/loss record.
+- **Match Results Screen:** Allows players to report, confirm, or dispute game results. Confirmed ranked games update Elo and win/loss records.
 - **Challenge Screen:** Allows players to challenge others to games, choose a court, and accept or decline challenges.
 - **Team/Matchmaking Screen (Future)**: Allows users to create teams, find players, and arrange games with other teams.
 
@@ -976,9 +963,9 @@ We plan to organize the backend into the following folders:
 
 ### Court session
 
-### Court session
+King of the Court queue order, the crown, the streak, and I'm here are Postgres functions. Several sessions can run at one court. A session ends when nobody is left. Checking out removes the player from the session. Check-in handles attendance. These folders group the Postgres functions in Supabase.
 
-King of the Court queue order, the crown, the streak, and "I'm here" are Postgres functions. Several sessions can run at one court. A session ends when nobody is left. Checking out removes the player from the session. Check-in handles attendance.
+- `games/`: Contains logic for keeping track of ongoing games, as well as logging the results of previous games. Provides frontend with information regarding games in progress or in the matchmaking phase, and stores results.
 
 ### Rating
 
@@ -1009,8 +996,7 @@ A court status should not stay occupied when people leave without checking out.
 
 - The server accepts a check-in only when the device is within 150 meters of the court.
 - A check-in expires after 3 hours.
-- Leaving the 150 m radius checks the player out when the app becomes active. `check_out_if_away` closes the visit when the reading is outside 150 meters and leaves it unchanged when the reading is inside. Expo Go can’t track location in the background, so there is no background timer.
-- If location updates stop, the app asks the user if they are still at the court, and checks the player out if they do not answer.
+- Players can check out manually or let the check-in expire after 3 hours. When the app becomes active, it takes one location reading for the open visit. A reading outside 150 meters checks the player out. A reading at or inside 150 meters leaves the visit and its expiry unchanged. A failed reading leaves the visit open.
 
 ## Database
 
@@ -1024,19 +1010,18 @@ Tables are described in Data storage (Section 7). This is the code for reading a
 
 - `nearby_courts(lat, lng, radius)`: Return nearby courts with status, active player count, distance, whether a King of the Court session is live, and how many players are waiting. The waiting count has no names.
 
-- Realtime on check-ins, plus a `kotc:<court_id>` broadcast when a session changes. Checked-in players can read that broadcast. Clients cannot send it.
+- Realtime on `check_ins`, `sessions`, `session_players`: Announce changes to the map and court screens subscribed to them. Checked-in players can read a kotc broadcast for that court when a session changes. Clients cannot send it.
 
 #### Indexes and constraints
 
-Indexes on court locations serve nearby search (Sec 4). Constraints keep one open check-in per user, many running King of the Court sessions per court, one active session per player, and at most one Elo change per player per game.
+Indexes on court locations serve nearby search (Sec 4). Constraints keep an open check-in per user, many running King of the Court sessions per court, one active session per player, and at most one Elo change per player per game.
 
 #### Design decisions:
 
 - Live counts are derived instead of stored. A court's count is a query over active check-ins, and expiry is checked at query time.
-- Current Elo is on **profiles**; history is in **elo_history**. Rating writes both in one transaction. A 1v1 change and a King of the Court change both point at the game.
-- A challenge and a game are separate,  **games.challenge_id** is the link. **games.session_id** links a King of the Court game.
-- King of the Court queue order is **queue_position**. A player sent to the back gets a new position without renumbering anyone.
-- A ranked ban is **profiles.ranked_banned_until**. A voided dispute is **games.disputed_at**. There is no warnings table. A King of the Court dispute does not move the ban.
+- Current Elo is on **profiles**; history is in **elo_history**. Rating writes both in one transaction. A 1v1 change and a King of the Court change both point at the game. **games.session_id** links a King of the Court game.
+- A challenge and a game are separate,  **games.challenge_id** is the link.
+- King of the Court queue order is **queue_position**. A player sent to the back gets a new position without renumbering anyone. A ranked ban is **profiles.ranked_banned_until**. A voided dispute is **games.disputed_at**. There is no warnings table. A King of the Court dispute does not move the ban.
 - **Game_players** with a **side** column covers 1v1, KOC, and team games. Elo stays per player.
 - Team-game support is for later
 - History is kept: Check-ins, games, and appeals are not deleted; a voided game keeps **‘status = voided’**.
@@ -1051,14 +1036,14 @@ Indexes on court locations serve nearby search (Sec 4). Constraints keep one ope
 
 We plan to have people outside of our group to try the app and do things like find a court, check in, and send a challenge. Everyone will try the same tasks without us walking them through it. We’ll keep track of whether they finish and where they get stuck or need help. We also want to see if people understand why they have to check in before seeing who is playing. We’ll also interview them afterward to see what they thought of the app and get their suggestions on what we could improve. We’ll also do the timing and block/report checks listed in our non functional requirements with ten testers. Along with finding courts and sending challenges these tasks will help show us whether new users can get through the main parts of the app without our help.
 
-We ran two usability tests on signup and finding a court. After the first test we changed Get Started to Create Account. The second tester found signup on their own, so we’re keeping that change. We’d fix the height control first and make the location dot and player count easier to see. We also want the profile to explain what the starting Elo means. Multiple home courts can wait since it changes signup and how we save court preferences. When check-in can show who is at a court, that screen should be tested with someone who expects a roster. A short in-app guide remains to be written.
+We ran two usability tests on signup and finding a court. After the first test we changed Get Started to Create Account. The second tester found signup on their own, so we’re keeping that change. We’d fix the height control first and make the location dot and player count easier to see. We also want the profile to explain what the starting Elo means. Multiple home courts can wait since it changes signup and how we save court preferences. When check-in can show who is at a court, that screen should be tested with someone who expects a roster. A short in-app guide opens after signup.
 
 ## Backend/Database tests
 
 We test rating changes, court counts, check-in privacy, and new user journeys.
 
-- **Unit tests:** pgTAP checks each RLS policy with two test accounts (one checked in, one not), including that names stay hidden until check-in. Jest tests each `services/` module with Supabase, including invalid usernames. pgTAP also rejects a check-in from 200 meters away. A void leaves `profiles.elo` unchanged, and `confirm_result` writes `profiles.elo` and `elo_history` together. King of the Court queue order, "I'm here", the 5-minute confirm, and a dispute that does not ban are in `supabase/tests/database/kotc.test.sql`. To be implemented: reject a ranked Elo gap over 150.
-- **Integration:** GitHub Actions runs that pgTAP suite on a local Supabase with the migrations and seed. CI applies every migration to an empty database on each pull request. It also times `nearby_courts` with 500 courts and 300 live check-ins, and fails if the slowest of 20 calls takes 1 second or more (Section 4). Locally on Nov 19 the slowest calls took 14 ms (5 km, 10 courts) and 2 ms (50 km, 200 courts), and the query plan uses the GiST index on `courts.location`. CI does not run a simulator. A separate check, not in CI, uses one simulator and one emulator to confirm a check-in appears on the second phone within 5 seconds (Section 4).
+- **Unit tests:** pgTAP checks each RLS policy with two test accounts (one checked in, one not), including that names stay hidden until check-in. Jest tests each `services/` module with Supabase, including invalid usernames. pgTAP also rejects a check-in from 200 meters away. A void leaves `profiles.elo` unchanged, and `confirm_result` writes `profiles.elo` and `elo_history` together. King of the Court queue order, I'm here, the 5-minute confirm, and a dispute that does not ban are in `supabase/tests/database/kotc.test.sql`.
+- **Integration:** GitHub Actions runs that pgTAP suite on a local Supabase with the migrations and seed. CI applies every migration to an empty database on each pull request. It also times `nearby_courts` with 500 courts and 300 live check-ins, and fails if the slowest of 20 calls takes 1 second or more (Section 4). Locally on Nov 19 the slowest calls took 14 ms (5 km, 10 courts) and 2 ms (50 km, 200 courts), and the query plan uses the GiST index on `courts.location`. It does not run a simulator. A separate check, not in CI, uses one simulator and one emulator to confirm a check-in appears on the second phone within 5 seconds (Section 4).
 - **Usability:** Ten outsiders, with no walkthrough, sign up, find a court, check in, send a challenge, and find block and report (Section 4). We record where they stop, change the design, and rerun those tasks.
 - **Bugs:** Each failure in testing or use is a GitHub Issue with the screen, account, and server response.
 
@@ -1070,7 +1055,7 @@ We test rating changes, court counts, check-in privacy, and new user journeys.
   - For a database rule, add a pgTAP file in `supabase/tests/database/`. Run `npx supabase test db`.
 - **CI Service:** Github Actions. `.github/workflows/ci.yml` is the workflow file in this repo, which Github sees and runs. The workflow gets a read-only token and uses no secrets, doesn’t connect to the hosted database, We went with Actions because the repo is already on GitHub, whereas CircleCI and Travis CI would both need separate account or repository access to set up. Supabase has an official action for its CLI, and Actions can block merges using branch protection.
   - The **app job** runs `npm run lint`, `npx tsc --noEmit`, and `npm test`.
-  - The **database job** runs `supabase db start`, which builds an empty database from every migration and the seed, then `supabase test db`. That includes the 500-court timing test for `nearby_courts`. Does not run a simulator.
+  - The **database job** runs `supabase db start`, which builds an empty database from every migration and the seed, then `supabase test db`. Does not run a simulator or timing checks.
   - **Triggers:** a push to any branch, a PR to `main`, or a manual run. (any `on:` entries in workflow file)
 - **Frontend Testing:** Frontend testing will be done through use of Expo Go to constantly check whether the UI is behaving properly. We decided to go with Expo Go since it was built to track React components right on your own personal device and wasn’t difficult to set up. The low overhead allows for quick testing of the UI and frontend components.
 
