@@ -1,5 +1,13 @@
 import type {ReactNode} from 'react';
-import {Modal, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 import {colors, sizes, spacing, typography} from '../theme';
@@ -9,8 +17,8 @@ const BACKDROP = 'rgba(0, 0, 0, 0.48)';
 
 interface MotionSheetProps {
   visible: boolean;
-  /** Anton headline; use "\n" for the Figma line breaks. */
-  title: string;
+  /** Anton headline; use "\n" for the Figma line breaks. Leave out for a sheet of only buttons. */
+  title?: string;
   body?: string;
   /** Called on a backdrop tap or Android back. Leave out to block dismissal. */
   onDismiss?: () => void;
@@ -52,22 +60,29 @@ export function MotionSheet({
         accessibilityLabel={onDismiss ? 'Close' : undefined}
         accessibilityRole={onDismiss ? 'button' : undefined}
       />
-      <SafeAreaView
-        style={[styles.frame, position === 'top' ? styles.top : styles.bottom]}
-        edges={['top', 'bottom']}
-        pointerEvents="box-none">
-        <View style={styles.sheet} accessibilityViewIsModal>
-          <ScrollView
-            bounces={false}
-            contentContainerStyle={[styles.content, compact && styles.compact]}>
-            <Text style={[styles.title, accent && styles.accent]} accessibilityRole="header">
-              {title}
-            </Text>
-            {body ? <Text style={styles.body}>{body}</Text> : null}
-            {children}
-          </ScrollView>
-        </View>
-      </SafeAreaView>
+      {/* Moves the panel up above the keyboard when it has a text box (e.g. Report). */}
+      <KeyboardAvoidingView style={styles.fill} behavior="padding" pointerEvents="box-none">
+        <SafeAreaView
+          style={[styles.frame, position === 'top' ? styles.top : styles.bottom]}
+          edges={['top', 'bottom']}
+          pointerEvents="box-none">
+          <View style={styles.sheet} accessibilityViewIsModal>
+            <ScrollView
+              bounces={false}
+              // A button tap works on the first try while the keyboard is open.
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={[styles.content, compact && styles.compact]}>
+              {title ? (
+                <Text style={[styles.title, accent && styles.accent]} accessibilityRole="header">
+                  {title}
+                </Text>
+              ) : null}
+              {body ? <Text style={styles.body}>{body}</Text> : null}
+              {children}
+            </ScrollView>
+          </View>
+        </SafeAreaView>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -76,6 +91,9 @@ const styles = StyleSheet.create({
   backdrop: {
     ...StyleSheet.absoluteFill,
     backgroundColor: BACKDROP,
+  },
+  fill: {
+    flex: 1,
   },
   frame: {
     flex: 1,

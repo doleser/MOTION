@@ -6,6 +6,7 @@ import {MotionButton} from '../../components/MotionButton';
 import {MotionField} from '../../components/MotionField';
 import {PlayerRow} from '../../components/PlayerRow';
 import {ScreenHeader} from '../../components/ScreenHeader';
+import {Toast} from '../../components/Toast';
 import type {PlayerSearchResult} from '../../services/players';
 import {colors, opacity, sizes, spacing, typography} from '../../theme';
 
@@ -31,6 +32,9 @@ interface SearchScreenViewProps {
   /** Pending received challenges; the badge is hidden at 0. */
   pendingCount: number;
   onOpenInbox: () => void;
+  /** "Dev blocked" right after blocking someone, or null. */
+  toastMessage: string | null;
+  onHideToast: () => void;
 }
 
 /**
@@ -47,52 +51,57 @@ export function SearchScreenView({
   onSelectPlayer,
   pendingCount,
   onOpenInbox,
+  toastMessage,
+  onHideToast,
 }: SearchScreenViewProps) {
   return (
-    // Bottom edge left out: the tab bar already sits above the home bar.
-    <SafeAreaView style={styles.screen} edges={['top']}>
-      {/* A tab, so there's nothing to go back to: no back arrow. */}
-      <ScreenHeader
-        title="PLAYER SEARCH"
-        // Figma: the title starts at the left edge, with no gap for an arrow.
-        reserveBackSpace={false}
-        right={<InboxButton count={pendingCount} onPress={onOpenInbox} />}
-      />
-
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-        // Taps on a result work while the keyboard is open (the screen
-        // closes the keyboard itself).
-        keyboardShouldPersistTaps="handled"
-        // Scrolling the results closes the keyboard.
-        keyboardDismissMode="on-drag"
-        // iOS: lets the last results scroll up above the keyboard.
-        automaticallyAdjustKeyboardInsets>
-        <Text accessibilityRole="header" style={styles.title}>
-          FIND PLAYERS
-        </Text>
-        <Text style={styles.body}>Find a friend. Check their record. Set up a 1v1.</Text>
-        <Text style={styles.meta}>Search profiles—not live locations.</Text>
-
-        <MotionField
-          label="USERNAME"
-          placeholder="Search by username"
-          value={query}
-          onChangeText={onChangeQuery}
-          onSubmitEditing={onSubmitQuery}
-          helper={getHelper(status)}
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="off"
-          spellCheck={false}
-          returnKeyType="search"
-          clearButtonMode="while-editing"
+    <View style={styles.root}>
+      {/* Bottom edge left out: the tab bar already sits above the home bar. */}
+      <SafeAreaView style={styles.screen} edges={['top']}>
+        {/* A tab, so there's nothing to go back to: no back arrow. */}
+        <ScreenHeader
+          title="PLAYER SEARCH"
+          // Figma: the title starts at the left edge, with no gap for an arrow.
+          reserveBackSpace={false}
+          right={<InboxButton count={pendingCount} onPress={onOpenInbox} />}
         />
 
-        <Results status={status} onRetry={onRetry} onSelectPlayer={onSelectPlayer} />
-      </ScrollView>
-    </SafeAreaView>
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={styles.content}
+          // Taps on a result work while the keyboard is open (the screen
+          // closes the keyboard itself).
+          keyboardShouldPersistTaps="handled"
+          // Scrolling the results closes the keyboard.
+          keyboardDismissMode="on-drag"
+          // iOS: lets the last results scroll up above the keyboard.
+          automaticallyAdjustKeyboardInsets>
+          <Text accessibilityRole="header" style={styles.title}>
+            FIND PLAYERS
+          </Text>
+          <Text style={styles.body}>Find a friend. Check their record. Set up a 1v1.</Text>
+          <Text style={styles.meta}>Search profiles—not live locations.</Text>
+
+          <MotionField
+            label="USERNAME"
+            placeholder="Search by username"
+            value={query}
+            onChangeText={onChangeQuery}
+            onSubmitEditing={onSubmitQuery}
+            helper={getHelper(status)}
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="off"
+            spellCheck={false}
+            returnKeyType="search"
+            clearButtonMode="while-editing"
+          />
+
+          <Results status={status} onRetry={onRetry} onSelectPlayer={onSelectPlayer} />
+        </ScrollView>
+      </SafeAreaView>
+      <Toast message={toastMessage ?? ''} visible={toastMessage !== null} onHide={onHideToast} />
+    </View>
   );
 }
 
@@ -179,6 +188,9 @@ function InboxButton({count, onPress}: InboxButtonProps) {
 const BADGE_SIZE = 16;
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
   screen: {
     flex: 1,
     backgroundColor: colors.bg,

@@ -31,7 +31,11 @@ type SearchAnswer = {query: string; attempt: number} & (
  * they stop), and keeps the inbox badge up to date.
  * SearchScreenView draws the screen.
  */
-export function SearchScreen({navigation}: SearchScreenProps<'SearchHome'>) {
+export function SearchScreen({navigation, route}: SearchScreenProps<'SearchHome'>) {
+  // Set by the profile after blocking someone (see SearchStackParamList).
+  const blockedUserId = route.params?.blockedUserId;
+  const blockedName = route.params?.blockedName;
+  const reported = route.params?.reported === true;
   const isFocused = useIsFocused();
   const [query, setQuery] = useState('');
   const [answer, setAnswer] = useState<SearchAnswer | null>(null);
@@ -68,7 +72,9 @@ export function SearchScreen({navigation}: SearchScreenProps<'SearchHome'>) {
       isCurrent = false;
       clearTimeout(timer);
     };
-  }, [searchQuery, attempt]);
+    // blockedUserId: after a block, search again so the list comes from the
+    // server (which leaves blocked players out).
+  }, [searchQuery, attempt, blockedUserId]);
 
   // Refresh the badge every time this screen comes back into view (e.g.
   // after accepting a challenge in the inbox), then every BADGE_RELOAD_MS
@@ -108,12 +114,19 @@ export function SearchScreen({navigation}: SearchScreenProps<'SearchHome'>) {
         if (!current.ok) {
           return {kind: 'error', message: current.message};
         }
-        return current.players.length > 0
-          ? {kind: 'results', players: current.players}
+        // Until the new search answers, hide the player who was just blocked.
+        const players = current.players.filter((p) => p.userId !== blockedUserId);
+        return players.length > 0
+          ? {kind: 'results', players}
           : {kind: 'no_results', text: query.trim()};
       }
     }
   }
+
+  const hideToast = useCallback(
+    () => navigation.setParams({blockedName: undefined, reported: undefined}),
+    [navigation],
+  );
 
   function openPlayer(userId: string) {
     Keyboard.dismiss();
@@ -134,7 +147,21 @@ export function SearchScreen({navigation}: SearchScreenProps<'SearchHome'>) {
         onSelectPlayer={openPlayer}
         pendingCount={pendingCount}
         onOpenInbox={() => navigation.navigate('ChallengesInbox')}
+        toastMessage={blockedName ? blockedToast(blockedName, reported) : null}
+        // Clears only the name: blockedUserId stays so the filter above keeps working.
+        onHideToast={hideToast}
       />
     </>
   );
+}
+
+/** "Dev blocked", or "Report sent. Dev blocked." */
+function blockedToast(realName: string, reported: boolean): string {
+  const blocked = `${firstName(realName)} blocked`;
+  return reported ? `Report sent. ${blocked}.` : blocked;
+}
+
+/** "Dev Shah" → "Dev". */
+function firstName(realName: string): string {
+  return realName.trim().split(/\s+/)[0] ?? realName;
 }
