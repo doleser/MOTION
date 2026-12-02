@@ -1,9 +1,11 @@
 import {
   checkIn,
   checkOut,
+  checkOutIfAway,
   confirmStillHere,
   getCourtPlayers,
   getMyCheckIn,
+  resumeAction,
 } from './checkIns';
 import {supabase} from './supabase';
 
@@ -86,6 +88,69 @@ describe('checkOut', () => {
       code: 'not_checked_in',
       message: 'Not checked in.',
     });
+  });
+});
+
+describe('checkOutIfAway', () => {
+  it('calls check_out_if_away and returns here when the visit stays open', async () => {
+    rpc.mockResolvedValue({data: 'here', error: null});
+
+    await expect(checkOutIfAway(47.66, -122.3)).resolves.toBe('here');
+    expect(rpc).toHaveBeenCalledWith('check_out_if_away', {
+      p_lat: 47.66,
+      p_lng: -122.3,
+    });
+  });
+
+  it('returns checked_out when the server closed the visit', async () => {
+    rpc.mockResolvedValue({data: 'checked_out', error: null});
+
+    await expect(checkOutIfAway(47.66, -122.3)).resolves.toBe('checked_out');
+  });
+
+  it('maps "Not checked in." to not_checked_in', async () => {
+    rpc.mockResolvedValue({
+      data: null,
+      error: {code: '22023', message: 'Not checked in.'},
+    });
+
+    await expect(checkOutIfAway(47.66, -122.3)).rejects.toMatchObject({
+      code: 'not_checked_in',
+      message: 'Not checked in.',
+    });
+  });
+
+  it('throws when the server returns no result', async () => {
+    rpc.mockResolvedValue({data: null, error: null});
+
+    await expect(checkOutIfAway(47.66, -122.3)).rejects.toThrow(
+      'Away check returned no result.',
+    );
+  });
+});
+
+describe('resumeAction', () => {
+  const coords = {ok: true as const, coords: {latitude: 47.66, longitude: -122.3}};
+
+  it('asks when the reading failed', () => {
+    expect(
+      resumeAction({ok: false, reason: 'denied', canAskAgain: false}, null),
+    ).toBe('ask');
+    expect(
+      resumeAction({ok: false, reason: 'unavailable', canAskAgain: true}, 'here'),
+    ).toBe('ask');
+  });
+
+  it('stays when the server says the reading is at the court', () => {
+    expect(resumeAction(coords, 'here')).toBe('stay');
+  });
+
+  it('reports a checkout when the server closed the visit', () => {
+    expect(resumeAction(coords, 'checked_out')).toBe('check_out');
+  });
+
+  it('rejects a successful reading with no server answer', () => {
+    expect(() => resumeAction(coords, null)).toThrow('Away check returned no result.');
   });
 });
 
