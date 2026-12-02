@@ -6,7 +6,7 @@ Motion is a mobile app for pickup basketball near the University of Washington. 
 
 - **Living document (project spec):** [docs/LIVING_DOC.md](docs/LIVING_DOC.md), mirrored from the [Google Doc](https://docs.google.com/document/d/1OS1WY_1IL6_StwLFAFapJgoJ0kooe2TsrqxzqifeNa0/edit?usp=sharing)
 - **For developers:** this README, the [coding guidelines](coding-guidelines.md), and a README in each source folder: [screens](src/screens/README.md), [components](src/components/README.md), [navigation](src/navigation/README.md), and [services](src/services/README.md)
-- **For users:** the [short user guide](#short-user-guide) below and the [beta landing page](https://doleser.github.io/MOTION/usability/).
+- **For users:** the [short user guide](#short-user-guide) below and the [MOTION project page](https://doleser.github.io/MOTION/usability/).
 
 ## Short user guide
 
