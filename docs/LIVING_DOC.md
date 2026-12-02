@@ -475,7 +475,7 @@ Team check-in, the team result variation, and Use cases 6 and 7 are future featu
 
 # 5. External Requirements
 
-- Robust: The server rejects handles with abnormal symbols or outside of the 3-16 character range, and check-ins from outside a 150 meter radius. If the network drops and causes an action to fail (completing a check-in, sending an invite, posting results, sending chats), the panel stays on screen and the user is prompted to retry the action.
+- Robust: The server rejects handles with abnormal symbols or outside of the 3-16 character range, impossible or out-of-range scores, and check-ins from outside a 150 meter radius. If the network drops and causes an action to fail (completing a check-in, sending an invite, posting results, sending chats), the panel stays on screen and the user is prompted to retry the action.
   - **To check:** automated testing for all rejection cases above, including on airplane mode or disconnected from a signal. Invalid usernames and check-ins from outside 150 meters are tested. Network-drop retries are to be implemented.
 - Other people can run it: The Supabase project is already hosted, so a tester clones the repo, adds the hosted keys to `.env`, runs `npx expo start`, and scans the QR code it prints with Expo Go. No desktop build is required.
 - Building: the README covers cloning the repo, installing, the `.env` file, and starting the app with Expo.
