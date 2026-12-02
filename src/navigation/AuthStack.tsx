@@ -6,6 +6,7 @@ import {SignUpScreen} from '../screens/auth/SignUpScreen';
 import {WelcomeScreen} from '../screens/auth/WelcomeScreen';
 import {ChooseHandleScreen} from '../screens/onboarding/ChooseHandleScreen';
 import {ExperienceScreen} from '../screens/onboarding/ExperienceScreen';
+import {FirstTimeGuideScreen} from '../screens/onboarding/FirstTimeGuideScreen';
 import {HomeCourtScreen} from '../screens/onboarding/HomeCourtScreen';
 import {OnboardingDraftProvider} from '../screens/onboarding/OnboardingDraftContext';
 import {ProfileDetailsScreen} from '../screens/onboarding/ProfileDetailsScreen';
@@ -17,8 +18,9 @@ const Stack = createNativeStackNavigator<AuthStackParamList>();
 /**
  * Everything a signed-out user can see: Welcome (the first screen), Login,
  * and the whole sign-up flow: SignUp -> ChooseHandle -> ProfileDetails ->
- * HomeCourt -> Experience -> StartingElo. Back works on every step; from Login or SignUp
- * it returns to Welcome.
+ * HomeCourt -> Experience -> StartingElo -> FirstTimeGuide. Back works on every step
+ * except FirstTimeGuide (the account exists by then); from Login or SignUp it
+ * returns to Welcome.
  */
 export function AuthStack() {
   return (
@@ -62,6 +64,12 @@ export function AuthStack() {
           name="StartingElo"
           component={StartingEloScreen}
           options={{headerShown: false}}
+        />
+        {/* Replaces StartingElo, with no back swipe: the account exists now. */}
+        <Stack.Screen
+          name="FirstTimeGuide"
+          component={FirstTimeGuideScreen}
+          options={{headerShown: false, gestureEnabled: false}}
         />
       </Stack.Navigator>
     </OnboardingDraftProvider>
