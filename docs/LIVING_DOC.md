@@ -64,7 +64,7 @@ The first version is for Seattle. A player who is new to a neighborhood, or who 
 
 # 3. Use Cases (Functional Requirements)
 
-Team check-in, the team result variation, and Use cases 6 and 7 are future features. These earlier requirements are kept for reference.
+Team check-in, the team result variation, Use cases 6 and 7, and Use Case 8 (appeals) are future features, as are friends. These earlier requirements are kept for reference.
 
 ## Use Case 1: A new player creates an account and receives a starting Elo so they can use MOTION.
 
@@ -427,6 +427,8 @@ Team check-in, the team result variation, and Use cases 6 and 7 are future featu
 
 ## Use Case 8: Player disagrees with a game result and posts an appeal.
 
+Future feature, not in this release. A disputed result voids the game instead (Use Case 4).
+
 ### Primary Actors
 
 - Player 1 who’s trying to appeal the result
@@ -480,9 +482,9 @@ Team check-in, the team result variation, and Use cases 6 and 7 are future featu
 
 # 5. External Requirements
 
-- Robust: The server rejects handles with abnormal symbols or outside of the 3-16 character range, impossible or out-of-range scores, and check-ins from outside a 150 meter radius. If the network drops and causes an action to fail (completing a check-in, sending an invite, posting results, sending chats), the panel stays on screen and the user is prompted to retry the action.
-  - **To check:** automated testing for all rejection cases above, including on airplane mode or disconnected from a signal. Invalid usernames and check-ins from outside 150 meters are tested. Network-drop retries are to be implemented.
-- Other people can run it: The Supabase project is already hosted, so a tester clones the repo, adds the hosted keys to `.env`, runs `npx expo start`, and scans the QR code it prints with Expo Go. No desktop build is required.
+- Robust: The server rejects handles with abnormal symbols or outside of the 3-16 character range, impossible or out-of-range scores, and check-ins from outside a 150 meter radius. If the network drops and causes an action to fail (checking in, sending a challenge, or posting a result), the panel stays on screen with an error and the user can retry the action.
+  - **To check:** automated testing for all rejection cases above. Invalid usernames and check-ins from outside 150 meters are tested. Check-in's network failure ("CANNOT VERIFY RIGHT NOW" with TRY AGAIN) is unit tested in `checkInFlow.test.ts`. Sending a challenge and posting a result are checked by hand in airplane mode.
+- Other people can run it: The Supabase project is already hosted, so a tester clones the repo, copies `.env.example` (which holds the hosted URL and public key) to `.env`, runs `npx expo start`, and scans the QR code it prints with Expo Go. No desktop build is required.
 - Building: the README covers cloning the repo, installing, the `.env` file, and starting the app with Expo.
   - **To check:** a test subject outside the team can follow the README and run Motion on their phone.
 - The four concrete goals for the first working product, excluding the stretch goals, are achievable within the given time frame for a team of 6 people, all based in Seattle.
@@ -548,8 +550,8 @@ Playing pickup basketball has been around for decades and people have figured ou
 **Impact: Medium**
 As of October 20, 2026, the Seattle Parks Basketball Court Points service returns 66 locations and Basketball Court Polygons returns 83. This does not cover every hoop in the city.
 
-To **reduce** the likelihood of this issue: two hoops from two different sources that fall on the same court location are stored on one row, so that the map does not show duplicate pins. A weekly refresh pulls in new reported courts and checks the sources again to keep the database updated with the most courts marked as possible. We can manually ensure courts and their features near campus, where the largest playerbase would likely be, are recorded in the database.
-To better **detect** this risk occurring, each new import leaves behind a log of the new rows inserted/updated/rejected. Owen can manually review these for potential issues. Player reports of incorrect/missing courts are filed into Github Issues.
+To **reduce** the likelihood of this issue: two hoops from two different sources that fall on the same court location are stored on one row, so that the map does not show duplicate pins. Running the import script again picks up courts added to either source since the last run. We can manually ensure courts and their features near campus, where the largest playerbase would likely be, are recorded in the database.
+To better **detect** this risk occurring, each import run writes `supabase/courts_seattle.csv`, which lists every candidate court and whether it was inserted, merged, or skipped, and why. Owen can manually review these for potential issues. Player reports of incorrect/missing courts are filed into Github Issues.
 To **mitigate** the risk in the case that this issue occurs, local courts are all manually verified and reviewed and fixed before the beta release. Any manual corrections to the database after an incorrect recording will override future automated changes to the same row.
 
 ### Risk Assessment 6. Real-time state is inconsistent across user’s devices.
@@ -577,7 +579,7 @@ To detect this risk occurring, automated tests will login with test users, try o
 
 - Software tools and services like Expo are prone to outages or sudden dependency issues, which may interrupt development. Should those issues occur and fail to resolve promptly, an alternative solution may have to be implemented, which would still put the development schedule at risk.
 
-We foresee that the most challenging part about this project is getting everything to work together in real time across multiple different users. There will be tradeoffs in how quickly the map updates, and getting every client to show the same count is a real accomplishment. Court locations from OpenStreetMap and the city dataset will be incomplete. Player reports can handle missing or wrong data. Additionally, a player who walks away without checking out would make a court look busier than it is. Expiring time and automatic check-outs handle this issue. The other risk is scope: the first viable product is the five features below, in Seattle only.
+We foresee that the most challenging part about this project is getting everything to work together in real time across multiple different users. There will be tradeoffs in how quickly the map updates, and getting every client to show the same count is a real accomplishment. Court locations from OpenStreetMap and the city dataset will be incomplete. Missing or wrong courts are reported as GitHub Issues. Additionally, a player who walks away without checking out would make a court look busier than it is. Expiring time and automatic check-outs handle this issue. The other risk is scope: the first viable product is the five features below, in Seattle only.
 
 ### Major Features:
 
@@ -628,7 +630,7 @@ We foresee that the most challenging part about this project is getting everythi
 
 | | |
 | --- | --- |
-| **What?** | Designing and maintaining the Supabase/PostgreSQL schema with courts, users, sessions, matches, ELO history, challenges, and queues. Implementing RLS to protect privacy.  Assigning and tracking tasks within sprints, updating documents. Heading the CI/CD pipeline. |
+| **What?** | Designing and maintaining the Supabase/PostgreSQL schema with courts, users, sessions, matches, ELO history, challenges, and queues. Implementing RLS to protect privacy.  Assigning and tracking tasks within sprints, updating documents. Heading the CI/CD pipeline. Joonho is the second person for the schema, CI, and the hosted database. |
 | **Why?** | I have experience working in Databases and designing schema from a past internship, and I’ve coordinated a software team at a club here at UW in a PM role. |
 
 ### Johnny - Frontend
@@ -706,7 +708,7 @@ flowchart LR
  
   %% ---------- Backend ----------
   subgraph BE["Backend: Postgres functions, plus Supabase Auth"]
-    UserAcct["<b>User/account</b><br/>Profiles, appeals"]:::component
+    UserAcct["<b>User/account</b><br/>Profiles, blocks"]:::component
     Auth["<b>Supabase Auth</b><br/>Sign-in service"]:::supabase
     Court["<b>Court session</b><br/>Queue, crown"]:::component
     Rating["<b>Rating</b><br/>Elo per confirmed game"]:::component
@@ -722,7 +724,7 @@ flowchart LR
   %% ---------- Court import ----------
   subgraph IMP["Court import"]
     Seattle["<b>Seattle open data</b><br/>Parks court data"]:::external
-    Importer["<b>Court importer</b><br/>Scheduled, weekly"]:::component
+    Importer["<b>Court importer</b><br/>Script, run by hand"]:::component
     OSM["<b>OpenStreetMap</b><br/>Overpass API"]:::external
   end
  
@@ -806,8 +808,8 @@ flowchart LR
 - **Rating:** The only writer of ratings and rating history. It previews and applies the logistic Elo rule under Architecture decisions when a result is confirmed, including each confirmed ranked King of the Court game. A dispute voids the match and writes a warning. A King of the Court dispute does not warn and does not count toward that ban.
 - **Court session:** Keeps the King of the Court queue, the crown, and the streak. Several sessions can run at one court. A session ends when it is empty. It does not compute Elo. Rating runs when a ranked game in the session is confirmed.
 - **Postgres and PostGIS:** Tables, indexes, and row-level security. The `nearby_courts` query answers "what is near me?"
-- **Court importer:** A scheduled job reads Seattle open data and OpenStreetMap and updates the court list. Players can also report a missing or wrong court.
-- **User/account:** Manages profiles, friendships, blocks, reports, challenges, and appeals. Uses Supabase Auth for signing in.
+- **Court importer:** A script, run by hand, reads Seattle open data and OpenStreetMap and adds new courts. It never changes a court that's already there. Missing or wrong courts are reported as GitHub Issues.
+- **User/account:** Manages profiles, blocks, and challenges. Uses Supabase Auth for signing in. Friendships, player reports, and appeals are planned for later.
 - **Team match (Future):** Changes the team format and size for a session. Rejects changes that would include a player outside the Elo range in a ranked session.
 
 ## Interfaces
@@ -820,7 +822,7 @@ flowchart LR
 
 **User/account**
 
-- Feature data modules send the user’s session and requests for profiles, friendships, blocks, reports, challenges, and appeals to User/account. User/account returns the request data, a confirmation of a change, or an error.
+- Feature data modules send the user’s session and requests for profiles, blocks, and challenges to User/account. User/account returns the request data, a confirmation of a change, or an error.
 
 ### Check-in
 
@@ -849,25 +851,25 @@ flowchart LR
 
 ### Court importer
 
-- **Court import** writes updated court rows into **Postgres**.
+- **Court import** adds new court rows to **Postgres**. It never changes an existing row.
 
 ## Data storage
 
-- **Overview.** MOTION stores user accounts and profiles, basketball courts and their features, check-ins, social links (friends, blocks, reports), challenges, sessions, games, appeals, and Elo history. A disputed game is recorded on the game, and a ranked ban is recorded on the profile. Our expected scale is about 100 courts and tens of users. Tens of users is a rough estimate for testing and early use. We’re starting small with a focus on people around UW, then plan to grow within Seattle.
+- **Overview.** MOTION stores user accounts and profiles, basketball courts and their features, check-ins, blocks, challenges, sessions, games, and Elo history. A disputed game is recorded on the game, and a ranked ban is recorded on the profile. The release has the 6 seeded courts around UW. The court import script adds about 117 Seattle courts once it is run on hosted, which hasn't happened yet. We expect tens of users. Tens of users is a rough estimate for testing and early use. We’re starting small with a focus on people around UW, then plan to grow within Seattle.
 
 ### Storage approach:
 
 - One Supabase Postgres database with the PostGIS extension. Accounts are managed by Supabase Auth, each account has one **profiles** row.
-- Courts are seeded and refreshed weekly from OpenStreetMap and Seattle Parks data by the Court importer, which is safe to re-run and won’t overwrite a manual correction to court data
-- Check-ins, sessions, games, appeals, and Elo are written by the server. Profiles, friendships, blocks, reports, and challenges are written by users, restricted by RLS.
+- Courts come from OpenStreetMap and Seattle Parks data through the Court importer, a script run by hand. It is safe to re-run and won’t overwrite a manual correction to court data.
+- Check-ins, sessions, games, and Elo are written by the server. Profiles, blocks, and challenges are written by users, restricted by RLS.
 
 ### Court data
 
-Court locations and details come from four sources, seeded before launch and corrected by players:
+Court locations and details come from three sources:
 
 - [OpenStreetMap](https://wiki.openstreetmap.org/wiki/Tag:sport%3Dbasketball) queries using Overpass API: leisure=pitch and sport=basketball . Tags such as lit, indoor, and hoops can be collected for some of the court details.
 - Seattle Parks and Recreation publishes [Basketball Court Points](https://data-seattlecitygis.opendata.arcgis.com/datasets/SeattleCityGIS::basketball-court-points) and [Basketball Court Polygons](https://data.seattle.gov/dataset/Basketball-Court-Polygons/e5iu-8tia), refreshed weekly.
-- Players can report a missing or wrong court.
+- Missing or wrong courts reported as GitHub Issues, fixed by hand.
 
 ### Schema:
 
@@ -878,20 +880,20 @@ The MVP uses King of the Court sessions. A court can run several at once. Team m
 | **profiles** | user_id PK → auth.users, username UNIQUE, elo (default 1200), open_to_challenges, ranked_banned_until | App data for each account, including the current Elo rating and a ranked-play ban. |
 | **courts** | court_id PK, name, location (PostGIS point), lit, indoor, hoop_count, surface, status, source + source_ref UNIQUE, manually_edited | One row per court with its features. source records which dataset it came from; manually_edited stops the importer from overwriting a correction. |
 | **check_ins** | user_id → profiles, court_id → courts, expires_at, checked_out_at | One row per visit. Active while checked_out_at is null and expires_at (3 h) hasn't passed. |
-| **friendships** | PK(requester_id, addressee_id) → profiles, status | Friend requests and accepted friendships, one row per pair. |
+| **friendships** | PK(requester_id, addressee_id) → profiles, status | Friend requests and accepted friendships, one row per pair. Planned for later; not in this release. |
 | **blocks** | PK(blocker_id, blocked_id) → profiles | Users a player has blocked; hides each from the other. |
-| **reports** | reporter_id, reported_id → profiles, reason | Reports of a player, kept for review. |
+| **reports** | reporter_id, reported_id → profiles, reason | Reports of a player, kept for review. Planned for later; not in this release. |
 | **challenges** | challenger_id, opponent_id → profiles, court_id → courts, scheduled_at, ranked, status | A proposed 1v1 game and its response. |
 | **sessions** | court_id → courts, session_number, host_id → profiles, ranked, king_id → profiles, king_streak, ended_at | One running King of the Court session. Several may share a court. session_number is the lowest free number at that court. The host name is display only. |
 | **session_players** | PK(session_id, user_id), state, queue_position, here_deadline, missed_here_count, left_at, left_reason | Players in a session. queue_position is the line order. A player has one active session. |
 | **games** | court_id → courts, session_id (nullable) → sessions, challenge_id (nullable, UNIQUE), ranked, status, winning_side, reported_by → profiles, disputed_at | One played game, from a challenge or a King of the Court session. Pending until the other side confirms. The result is who won. |
 | **game_players** | PK(game_id, user_id), side | Who played in each game and on which side. |
-| **appeals** | game_id → games, appellant_id → profiles, requested_outcome, status | Appeals of a finalized result,  time-outs are counted from rejected appeals. |
+| **appeals** | game_id → games, appellant_id → profiles, requested_outcome, status | Appeals of a finalized result,  time-outs are counted from rejected appeals. Planned for later; not in this release. |
 | **elo_history** | history_id PK, user_id → profiles, game_id, elo_before, elo_after | Each rating change and the game that caused it. |
 
 ## Assumptions
 
-- The first version holds the Seattle seed, on the order of 100 courts, and several tens of users. That user estimate is for testing and early use around UW. Section 4 already requires the nearby query to stay under 1 second at 500 courts.
+- The first version holds the 6 seeded courts around UW (about 123 once the Seattle import is run) and several tens of users. That user estimate is for testing and early use around UW. Section 4 already requires the nearby query to stay under 1 second at 500 courts.
 - The phone has a network connection to play. There is no offline mode.
 - Testers open the app in Expo Go. Background location doesn’t run there, so Check-in receives a reading when the app is open and relies on the 3-hour expiry otherwise. The rule is the same one.
 
@@ -929,7 +931,7 @@ We plan to organize the frontend into the following folders:
 - **Court Details Screen:** Overview of the court and its features. Users can see the number of players checked in, but can only see their usernames and information after checking in at the same court. The app checks the user’s location to make sure they are close enough before allowing them to check in. This helps protect players’ privacy by only showing who is there to other players who are also at the court.
 - **Profile Screen**: Displays username, rank, ELO, win/loss record, streaks, and match history. Users will be able to view other player’s profiles, and also edit their own information.  Users can also block or report another player from that player’s profile.
 - **King of Court Screen**: Displays active sessions, with the current winner(King of the Court) and their streak. Also, there is the queue you can enter to join in on the competition. The queue displays who is waiting in order, as well as the elo of each player. Player usernames, Elo, and other player info are only visible to users who are checked in at the same court.
-- **Match Results Screen:** Allows players to report and confirm game results, submit appeals, and respond to appeals from other players. Displays updated Elo and win/loss record.
+- **Match Results Screen:** Allows players to report, confirm, or dispute game results. Displays updated Elo and win/loss record.
 - **Challenge Screen:** Allows players to challenge others to games, choose a court, and accept or decline challenges.
 - **Team/Matchmaking Screen (Future)**: Allows users to create teams, find players, and arrange games with other teams.
 
@@ -958,7 +960,7 @@ Users are able to move between the main sections of the app using the navigation
   - `resultsService.ts`: Sends match results to Rating and gets the Elo preview or updated rating.
   - `kingOfTheCourtService.ts`: Sends session requests and gets the player’s queue position.
   - `teamService.ts` (future): Sends team format changes and returns the result or error.
-  - `userAccountService.ts`: Handles requests for profiles, friendships, blocks, reports, challenges, and appeals.
+  - `userAccountService.ts`: Handles requests for profiles, blocks, and challenges.
 
 #### Check-In and Privacy
 
@@ -992,7 +994,7 @@ A confirmed ranked 1v1 changes both players by the same whole number. Rw is the 
 
 ### User/account
 
-- `userAcc/`: Contains logic to manage user’s account, including personal information, logins, friendships, challenge log, appeals, etc. Will handle user login and authentication via Supabase Auth. Provides frontend with a user’s profile information, and will restrict certain operations from frontend based on appeal/block statuses.
+- `userAcc/`: Contains logic to manage user’s account, including personal information, logins, and challenge log. Will handle user login and authentication via Supabase Auth. Provides frontend with a user’s profile information, and will restrict certain operations from frontend based on block status.
 
 ### Check-in
 
@@ -1039,11 +1041,11 @@ Indexes on court locations serve nearby search (Sec 4). Constraints keep one ope
 - A ranked ban is **profiles.ranked_banned_until**. A voided dispute is **games.disputed_at**. There is no warnings table. A King of the Court dispute does not move the ban.
 - **Game_players** with a **side** column covers 1v1, KOC, and team games. Elo stays per player.
 - Team-game support is for later
-- History is kept: Check-ins, games, and appeals are not deleted; a voided game keeps **‘status = voided’**.
+- History is kept: Check-ins and games are not deleted; a voided game keeps **‘status = voided’**.
 
 ### Court importer
 
-- `import_courts` (weekly): Pull OSM and Seattle data, skip duplicates and manually edited courts, log the results.
+- `scripts/import-courts/import-courts.mts`, run by hand (nothing is scheduled): pulls OSM and Seattle Parks data, makes one court per park, skips duplicates and courts already in the database, and writes `supabase/courts_seattle.sql` and a CSV log. Last run on hosted: not yet (local test on December 1, 2026: 117 new courts, 123 in total).
 
 # 9. Test Plan & Bugs
 
