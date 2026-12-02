@@ -283,7 +283,7 @@ export function MatchResultScreen({navigation, route}: SearchScreenProps<'MatchR
         onSubmit={() => void submit()}
         onConfirm={() => void confirm()}
         onDispute={askToDispute}
-        onViewProfile={() => navigation.navigate('Profile')}
+        onViewProfile={() => navigation.navigate('Profile', {screen: 'ProfileHome'})}
       />
     </View>
   );
