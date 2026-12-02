@@ -204,12 +204,12 @@ Team check-in, the team result variation, and Use cases 6 and 7 are future featu
 
 ### Extensions/variations of the success scenario
 
-- Instead of every team member checking in separately, a team member can check in, and the platform automatically checks in all team members.
-- Only allow teams to check in if all team members are at the location.
+- Later. Instead of every team member checking in separately, a team member can check in, and the platform automatically checks in all team members.
+- Later. Only allow teams to check in if all team members are at the location.
 
 ### Exceptions: failure conditions and scenarios
 
-- The court has reached its limit of players (need to kick users off a court if they leave the court by checking their physical location)
+- A court has no player limit. Check-in is not refused because other players are already there.
 - User tries to join the queue or court when they are not physically at the court.
 - The court is under renovation or closed, so users can check into the court. (We should display this information. Instead of the check-in button, we should have a “Not Available” button.)
 
@@ -1000,6 +1000,7 @@ Planned Postgres functions in Supabase.
 
 - `check_in`: checks location and sets 3 hour expiry
 - `check_out`: Ends the user’s check in.
+- `check_out_if_away`: Closes the open visit when a reading is outside 150 meters. A reading inside that radius leaves the visit and its expiry unchanged.
 - `confirm_still_here`: Handles user’s “still here?” response.
 
 #### Keeping activity accurate
@@ -1008,9 +1009,8 @@ A court status should not stay occupied when people leave without checking out.
 
 - The server accepts a check-in only when the device is within 150 meters of the court.
 - A check-in expires after 3 hours.
-- Leaving the 150m radius around the court checks the player out within 5 minutes (Expo Go can’t track location in the background, so it runs the check when the user reopens the app).
+- Leaving the 150 m radius checks the player out when the app becomes active. `check_out_if_away` closes the visit when the reading is outside 150 meters and leaves it unchanged when the reading is inside. Expo Go can’t track location in the background, so there is no background timer.
 - If location updates stop, the app asks the user if they are still at the court, and checks the player out if they do not answer.
-- A "heading here" claim expires after 60 minutes.
 
 ## Database
 
