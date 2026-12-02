@@ -247,12 +247,16 @@ export function MatchResultScreen({navigation, route}: SearchScreenProps<'MatchR
   }
 
   function askToDispute() {
-    // TODO: add "Disputing adds a warning. 5 warnings in a month pauses ranked
-    // play for a week." once the backend records dispute warnings.
-    Alert.alert('Dispute this result?', "Disputes are final. The game won't count and neither rating changes.", [
-      {text: 'Cancel', style: 'cancel'},
-      {text: 'Dispute', style: 'destructive', onPress: () => void dispute()},
-    ]);
+    // The warning rule is in the dispute_warnings migration: a dispute warns
+    // both players, and a 5th in a month pauses new ranked challenges for 7 days.
+    Alert.alert(
+      'Dispute this result?',
+      "Disputes are final. The game won't count and neither rating changes. You both get a warning; 5 warnings in a month pauses ranked play for a week.",
+      [
+        {text: 'Cancel', style: 'cancel'},
+        {text: 'Dispute', style: 'destructive', onPress: () => void dispute()},
+      ],
+    );
   }
 
   function retry() {

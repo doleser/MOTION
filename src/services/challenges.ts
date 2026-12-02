@@ -124,14 +124,16 @@ const MESSAGES = {
   result_too_late: 'Results can only be posted until 24 hours after the match.',
   result_already_posted: 'Your opponent already posted a result.',
   invalid_winner: 'The winner must be one of the two players.',
+  ranked_restricted:
+    'Ranked play is paused for you after 5 disputes this month. You can still send a casual challenge.',
 } satisfies Partial<Record<ServiceErrorCode, string>>;
 
 type ChallengeErrorCode = keyof typeof MESSAGES;
 
 /**
  * The 22023 messages the challenge functions raise, and the code each one means.
- * Copied from the header comments of the challenges, challenge_overlap, and
- * early_match_start migrations; keep them in sync.
+ * Copied from the header comments of the challenges, challenge_overlap,
+ * dispute_warnings, and early_match_start migrations; keep them in sync.
  */
 const DB_MESSAGES: Record<string, ChallengeErrorCode> = {
   'Player not found.': 'player_not_found',
@@ -157,6 +159,7 @@ const DB_MESSAGES: Record<string, ChallengeErrorCode> = {
   'Too late to post a result.': 'result_too_late',
   'Result already posted.': 'result_already_posted',
   'Winner must be one of the players.': 'invalid_winner',
+  'Ranked play is temporarily restricted.': 'ranked_restricted',
 };
 
 function serviceError(code: ChallengeErrorCode): ServiceError {

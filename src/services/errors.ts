@@ -32,6 +32,8 @@ export type ServiceErrorCode =
   | 'challenger_busy'
   | 'challenge_time_taken'
   | 'time_unavailable'
+  // 5 disputes in a month: no new ranked challenges for 7 days (dispute_warnings)
+  | 'ranked_restricted'
   | 'challenge_not_found'
   | 'challenge_expired'
   | 'challenge_already_answered'
