@@ -6,7 +6,7 @@
  * court_functions migration) and subscribeToCourtCounts listens for live counts
  * (needs the court_count_broadcast migration).
  *
- * area, accessNote, photoUrl, and onTheWay are still stubs (see COURT_EXTRAS).
+ * area, accessNote, and photoUrl are still stubs (see COURT_EXTRAS).
  * sessionLive and kotcWaiting come from nearby_courts and get_court.
  */
 import {ServiceError} from './errors';
@@ -60,8 +60,6 @@ export interface CourtDetails extends LatLng {
   accessNote: string | null;
   /** Court photo URL. null until the backend stores photos. */
   photoUrl: string | null;
-  /** Players who said they're heading here. */
-  onTheWay: number;
   sessionLive: boolean;
   /** Players waiting in King of the Court across the court's sessions. */
   kotcWaiting: number;
@@ -114,27 +112,25 @@ const STUB_COURTS: readonly StubCourt[] = [
 interface CourtExtras {
   area: string | null;
   accessNote: string | null;
-  onTheWay: number;
   /** Overrides the hoop-count rule when the hoop count is unknown. */
   isFullCourt?: boolean;
 }
 
-// Neighborhood, access note, and "heading here" are not stored on courts yet.
+// Neighborhood and access note are not stored on courts yet.
 const COURT_EXTRAS: Readonly<Record<number, CourtExtras>> = {
-  1: {area: 'UW / U DISTRICT', accessNote: null, onTheWay: 1},
-  2: {area: 'LAURELHURST', accessNote: null, onTheWay: 0},
-  3: {area: 'RAVENNA', accessNote: null, onTheWay: 2},
-  4: {area: 'GREEN LAKE', accessNote: null, onTheWay: 0},
-  5: {area: 'GREEN LAKE', accessNote: null, onTheWay: 0},
+  1: {area: 'UW / U DISTRICT', accessNote: null},
+  2: {area: 'LAURELHURST', accessNote: null},
+  3: {area: 'RAVENNA', accessNote: null},
+  4: {area: 'GREEN LAKE', accessNote: null},
+  5: {area: 'GREEN LAKE', accessNote: null},
   6: {
     area: 'UW / MONTLAKE',
     accessNote: 'UW access required · Check venue hours',
-    onTheWay: 3,
     isFullCourt: true,
   },
 };
 
-const NO_EXTRAS: CourtExtras = {area: null, accessNote: null, onTheWay: 0};
+const NO_EXTRAS: CourtExtras = {area: null, accessNote: null};
 
 /**
  * Straight-line distance in meters (haversine). The stub filters with it, and
@@ -264,7 +260,6 @@ export async function getCourt(courtId: number): Promise<CourtDetails> {
     area: extras.area,
     accessNote: extras.accessNote,
     photoUrl: null,
-    onTheWay: extras.onTheWay,
     sessionLive: row.session_live,
     kotcWaiting: row.kotc_waiting,
   };
