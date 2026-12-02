@@ -1,4 +1,4 @@
-import {ActivityIndicator, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {ActivityIndicator, ScrollView, StyleSheet, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 
 import {ErrorMessage} from '../../components/ErrorMessage';
@@ -11,7 +11,7 @@ import {StatPanel} from '../../components/StatPanel';
 import {Toast} from '../../components/Toast';
 import type {ChallengeStatus} from '../../services/challenges';
 import type {PlayerProfile} from '../../services/players';
-import {colors, sizes, spacing, typography} from '../../theme';
+import {colors, sizes, spacing} from '../../theme';
 import {formatStreak, formatWinRate} from '../main/winRate';
 
 /** What the screen is showing. */
@@ -102,7 +102,6 @@ function Body({state, onRetry, onChallenge}: BodyProps) {
           ]}
         />
         <RecentForm results={profile.record.recentResults} />
-        <Text style={styles.privacy}>PUBLIC PROFILE · CURRENT LOCATION IS PRIVATE</Text>
       </ScrollView>
 
       {/* Pinned above the tab bar (Figma); the profile scrolls behind it. */}
@@ -158,10 +157,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.screen,
     paddingBottom: spacing.screen,
     gap: spacing.xl,
-  },
-  privacy: {
-    ...typography.meta,
-    color: colors.muted,
   },
   // Figma: 16 above the button, 24 below it (above the tab bar).
   footer: {
