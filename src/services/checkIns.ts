@@ -1,11 +1,12 @@
 /**
- * Check-in service: the only caller of check_in, check_out, confirm_still_here,
- * get_my_check_in and get_court_players.
+ * Check-in service: the only caller of check_in, check_out, check_out_if_away,
+ * confirm_still_here, get_my_check_in and get_court_players.
  *
  * Distance, a closed court, expiry, and a second open visit are decided in
  * Postgres. This module sends the reading and does not keep it.
  */
 import {fromCheckInError} from './errors';
+import type {CheckInLocation} from './location';
 import {supabase} from './supabase';
 
 export interface CheckIn {
@@ -81,6 +82,52 @@ export async function checkOut(): Promise<CheckIn> {
     throw new Error('Check-out returned no row.');
   }
   return toCheckIn(data);
+}
+
+/** `here` leaves the visit open. `checked_out` means this call closed it. */
+export type AwayResult = 'here' | 'checked_out';
+
+/** What the resume check should do with a reading and the server's answer. */
+export type ResumeAction = 'stay' | 'check_out' | 'ask';
+
+/**
+ * Closes the open visit when the reading is outside 150 m. Inside that
+ * radius the visit and its expiry stay as they are. The coordinate is not
+ * kept. No open visit raises not_checked_in.
+ */
+export async function checkOutIfAway(lat: number, lng: number): Promise<AwayResult> {
+  const {data, error} = await supabase.rpc('check_out_if_away', {
+    p_lat: lat,
+    p_lng: lng,
+  });
+  if (error) {
+    throw fromCheckInError(error);
+  }
+  if (data !== 'here' && data !== 'checked_out') {
+    throw new Error('Away check returned no result.');
+  }
+  return data;
+}
+
+/**
+ * A failed reading asks "Still here?" and does not check the player out.
+ * A reading the server calls `here` stays. `checked_out` means the visit
+ * is already closed. Distance is decided on the server, not here.
+ */
+export function resumeAction(
+  reading: CheckInLocation,
+  status: AwayResult | null,
+): ResumeAction {
+  if (!reading.ok) {
+    return 'ask';
+  }
+  if (status === 'here') {
+    return 'stay';
+  }
+  if (status === 'checked_out') {
+    return 'check_out';
+  }
+  throw new Error('Away check returned no result.');
 }
 
 /**

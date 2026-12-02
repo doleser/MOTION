@@ -381,6 +381,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"check_out_if_away":
+{ Args: { "p_lat": number,"p_lng": number }; Returns: string
+                           },
 "complete_profile":
 { Args: { "p_height_cm"?: number,"p_home_court_id"?: number,"p_level": string,"p_position"?: string,"p_real_name"?: string,"p_tags"?: (string)[],"p_username": string }; Returns: {
               "appeal_count": number,
