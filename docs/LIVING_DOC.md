@@ -88,8 +88,8 @@ Team check-in, the team result variation, and Use cases 6 and 7 are future featu
 
 ### Postconditions (success scenario)
 
-- An account exists with a unique handle.
-- A provisional starting Elo is assigned in every mode, with its rank tier.
+- An account exists with a unique handle. Email verification is built on the server (the create-account function) but isn't in the app yet.
+- A provisional starting Elo is assigned.
 - Challenge availability is set to open to challenges.
 - The player is on the map with nearby courts shown.
 
@@ -97,28 +97,27 @@ Team check-in, the team result variation, and Use cases 6 and 7 are future featu
 
 1. New player taps Create Account.
 2. New player enters their name, email, and password, and confirms they are 18 or older.
-3. System creates the account and signs the player in. (Email verification is off for the beta.)
-4. New player chooses a handle and optionally adds position, height, and play-style tags.
-5. System presents the skill self-assessment with 4 choices: (Beginner: “I’ve never played basketball”, Intermediate: “I know the rules and can keep score”, Advanced “I’ve played organized games”)
-6. New player completes the self-assessment. (Beginner: 400, Intermediate: 800, Advanced: 1200)
-7. System shows the starting Elo and rank tier, labeled provisional.
-8. New player grants location and notification access and picks a home court from nearby suggestions.
-9. System opens the map.
+3. New player chooses a handle.
+4. New player optionally adds position, height, and play-style tags.
+5. New player picks a home court from nearby suggestions.
+6. System presents the skill self-assessment with 3 choices: Beginner (“I’ve never played basketball”), Intermediate (“I know the rules and can keep score”), and Advanced (“I’ve played organized games”). New player picks one. (Beginner: 400, Intermediate: 800, Advanced: 1200)
+7. System shows the starting Elo, labeled provisional, and a summary of the answers, which the player can tap to change.
+8. New player taps Create account. System creates the account, signs the player in, and asks for location access.
+9. System shows a short first-time guide, then opens the map.
 
 ### Extensions/variations of the success scenario
 
-- 2 alt - (Planned, #28) Player signs in with Apple or Google. Return to step 4.
-- 4 alt - Player skips the optional profile fields and can complete them later. Return to step 5.
+- 2 alt - (Planned, #28) Player signs in with Apple or Google. Return to step 3.
+- 4 alt - Player skips the optional profile fields. Return to step 5.
+- 5 alt - Player skips the home court. Return to step 6.
 - 6 alt - Player skips the assessment. System assigns the default starting Elo of 800, the same as Intermediate. Return to step 7.
-- 8 alt - Player denies location access. System asks for a city or ZIP code to center the map. Return to step 9.
-- 8 alt - Player skips the home court and can set it later. Return to step 9.
+- 8 alt - Player denies location access. The map still opens, and check-in asks for location again later. Return to step 9.
 
 ### Exceptions: failure conditions and scenarios
 
-- 1 - Player is under 18. Registration stops and no data is kept. Use case ends.
-- 2 - Email is already registered. System offers log in or account recovery. Use case ends.
-- 4 - Handle is taken. System shows available alternatives. Return to step 4.
-- 6 - Assessment answers are inconsistent or extreme. System limits the starting Elo to between 900 and 1500. Return to step 7.
+- 2 - Player is under 18. They can't continue past sign-up, and no account is created. Use case ends.
+- 8 - Email is already registered. System returns to the sign-up screen with "That email is already registered. Try logging in instead." Use case ends.
+- 3 - Handle is taken. System shows available alternatives. Return to step 3.
 
 ## Use Case 2: A player arranges a ranked 1v1 with a similar-skill opponent at an agreed court and time.
 
@@ -129,49 +128,46 @@ Team check-in, the team result variation, and Use cases 6 and 7 are future featu
 ### Secondary Actors
 
 - Challenged player
-- Calendar app
 
 ### Triggers
 
-- The challenger taps Challenge on an opponent's profile, a leaderboard row, or a court sheet.
+- The challenger taps Challenge on an opponent's profile, opened from Search or from the court's WHO'S HERE list.
 
 ### Preconditions
 
-- The challenger is logged in, verified, and has completed placement.
-- The opponent has a verified account.
+- The challenger is logged in and has finished sign-up.
+- The opponent has an account.
 
 ### Postconditions (success scenario)
 
-- The challenge is accepted, with court, date and time, ranked setting, and score target.
-- Both players are told, can see the match, and receive reminders.
-- A calendar event exists for each player who allowed calendar access.
+- The challenge is accepted, with court, date and time, match length (15, 30, 45, or 60 minutes), and ranked or casual.
+- Both players see the match in their challenges inbox.
 - Elo has not changed. Elo changes only after Use Case 4.
 
 ### List of steps (success scenario)
 
 1. Challenger opens the opponent's profile.
-2. System shows the opponent's Elo, rank, win rate, play style, and head-to-head record.
-3. Challenger taps Challenge and chooses ranked, court, date and time, and score target.
+2. System shows the opponent's Elo, win/loss record, and win rate.
+3. Challenger taps Challenge and chooses ranked or casual, court, date and time, and match length.
 4. System shows the Elo stakes (e.g., WIN +16 / LOSE -14).
 5. Challenger sends the challenge.
-6. System delivers the challenge to the challenged player.
+6. System delivers the challenge to the challenged player's inbox.
 7. Challenged player reviews the details and accepts.
-8. System confirms to both players and adds the match to their calendars.
+8. System confirms to both players, and the match shows in both inboxes.
+9. Both players check in at the court. For a ranked match, from 30 minutes before the start until the scheduled end, either player taps START MATCH, which starts the match for both. Results follow Use Case 4.
 
 ### Extensions/variations of the success scenario
 
-- 3 alt - Challenger chooses casual instead of ranked. System shows no Elo stakes in step 4, and result posting is optional. Return to step 5.
+- 3 alt - Challenger chooses casual instead of ranked. System shows no Elo stakes in step 4, and the match has no result to post. Return to step 5.
 
 ### Exceptions: failure conditions and scenarios
 
-- 3 - Chosen time conflicts with another scheduled match. System warns the challenger, who keeps the time or changes it. Return to step 3.
-- 5 - Opponent is not open to challenges. System offers to follow the player instead. Use case ends.
-- 5 - Elo gap is more than 150 points. System blocks the ranked challenge and suggests a casual challenge. Return to step 3 if the challenger switches to casual. Otherwise, use case ends.
-- 5 - A pending ranked challenge with this opponent already exists. System opens the existing challenge. Use case ends.
-- 5 - Opponent has blocked the challenger. System shows "player unavailable" without revealing the block. Use case ends.
-- 7 - Opponent declines. The pair cannot challenge each other again for 24 hours. Use case ends.
-- 7 - Opponent does not respond before the challenge expires (24 hours, or the scheduled start, whichever comes first). Return to step 3 if the challenger resends. Otherwise, use case ends.
-- 8 - Calendar access is denied. The match stays in the app with in-app reminders. Use case ends, except the calendar event.
+- 5 - Chosen time overlaps another match or a pending challenge of the challenger's. System refuses it ("You already have a match at that time."). Return to step 3.
+- 5 - Opponent is not open to challenges. System says they aren't accepting challenges right now. Use case ends.
+- 5 - A pending challenge between the two already exists. System says so. Use case ends.
+- 5 - Opponent has blocked the challenger. System shows "We couldn't find that player." without revealing the block. Use case ends.
+- 7 - Opponent declines. The challenger cannot challenge them again for 24 hours. Use case ends.
+- 7 - Opponent does not respond before the scheduled start. The challenge expires. Return to step 3 if the challenger resends. Otherwise, use case ends.
 
 ## Use Case 3: User checks into a court
 
@@ -225,36 +221,35 @@ Team check-in, the team result variation, and Use cases 6 and 7 are future featu
 
 ### Triggers
 
-- After a game, the reporting player taps Post Result
+- After a game, the reporting player taps REPORT RESULT
 
 ### Preconditions
 
-- A match has ended (See use cases 1, 3, 5)
+- A match has been played: a ranked 1v1 that a player started with START MATCH (Use Case 2), or a King of the Court game (Use Case 5).
 - No result for the match has been posted yet.
-- Both players are checked into the current session.
+- Both players are checked in at the court.
 
 ### Postconditions (success scenario)
 
 - The result is reported.
 - For ranked games, Elo changes, win/loss, and match history are recorded
-- Any rank-tier changes are applied.
-- If match is over, both sides see a shareable result card and match summary
+- Both sides see the result and the Elo change.
 
 ### List of steps (success scenario)
 
-1. Reporting player taps Post Result.
+1. Reporting player taps REPORT RESULT.
 2. System asks who won.
 3. Reporting player selects the winner.
 4. System previews the Elo change, and the reporting player submits the result.
 5. System asks the other player to confirm.
 6. Other player taps Confirm.
 7. System finalizes the result and applies the ELO changes.
-8. System shows both players a summary with the ELO change, rank movement, and a share card.
+8. System shows both players the result and the Elo change.
 
 ### Extensions/variations of the success scenario
 
 - 7 alternative: The game is inside a session that continues (King of the Court) after a game is played. System only records the win/loss and does not show a result card, and ranked Elo is applied when that game is confirmed. Casual King of the Court still confirms and does not change Elo. End use case.
-- 4 alternative: The match is a casual 1v1. System does not change Elo, and there is no confirmation. Continue to step 8.
+- 1 alternative: The match is a casual 1v1. There is no result to report, and Elo and records don't change. End use case.
 - 3 alternative - Team match. A captain reports the winner, and the opposing captain confirms for the team. Return to step 7.
 - 3 alternative - both actors attempt to report the winner. If consistent, the system confirms. Continue with step 7.
 
@@ -480,7 +475,7 @@ Team check-in, the team result variation, and Use cases 6 and 7 are future featu
 
 # 5. External Requirements
 
-- Robust: The server rejects handles with abnormal symbols or outside of the 3-16 character range, impossible or out-of-range scores, and check-ins from outside a 150 meter radius. If the network drops and causes an action to fail (completing a check-in, sending an invite, posting results, sending chats), the panel stays on screen and the user is prompted to retry the action.
+- Robust: The server rejects handles with abnormal symbols or outside of the 3-16 character range, and check-ins from outside a 150 meter radius. If the network drops and causes an action to fail (completing a check-in, sending an invite, posting results, sending chats), the panel stays on screen and the user is prompted to retry the action.
   - **To check:** automated testing for all rejection cases above, including on airplane mode or disconnected from a signal. Invalid usernames and check-ins from outside 150 meters are tested. Network-drop retries are to be implemented.
 - Other people can run it: The Supabase project is already hosted, so a tester clones the repo, adds the hosted keys to `.env`, runs `npx expo start`, and scans the QR code it prints with Expo Go. No desktop build is required.
 - Building: the README covers cloning the repo, installing, the `.env` file, and starting the app with Expo.
@@ -1057,7 +1052,7 @@ We ran two usability tests on signup and finding a court. After the first test w
 
 We test rating changes, court counts, check-in privacy, and new user journeys.
 
-- **Unit tests:** pgTAP checks each RLS policy with two test accounts (one checked in, one not), including that names stay hidden until check-in. Jest tests each `services/` module with Supabase, including invalid usernames. pgTAP also rejects a check-in from 200 meters away. A void leaves `profiles.elo` unchanged, and `confirm_result` writes `profiles.elo` and `elo_history` together. King of the Court queue order, "I'm here", the 5-minute confirm, and a dispute that does not ban are in `supabase/tests/database/kotc.test.sql`. To be implemented: reject a ranked Elo gap over 150.
+- **Unit tests:** pgTAP checks each RLS policy with two test accounts (one checked in, one not), including that names stay hidden until check-in. Jest tests each `services/` module with Supabase, including invalid usernames. pgTAP also rejects a check-in from 200 meters away. A void leaves `profiles.elo` unchanged, and `confirm_result` writes `profiles.elo` and `elo_history` together. King of the Court queue order, "I'm here", the 5-minute confirm, and a dispute that does not ban are in `supabase/tests/database/kotc.test.sql`.
 - **Integration:** GitHub Actions runs that pgTAP suite on a local Supabase with the migrations and seed. CI applies every migration to an empty database on each pull request. It also times `nearby_courts` with 500 courts and 300 live check-ins, and fails if the slowest of 20 calls takes 1 second or more (Section 4). Locally on Nov 19 the slowest calls took 14 ms (5 km, 10 courts) and 2 ms (50 km, 200 courts), and the query plan uses the GiST index on `courts.location`. CI does not run a simulator. A separate check, not in CI, uses one simulator and one emulator to confirm a check-in appears on the second phone within 5 seconds (Section 4).
 - **Usability:** Ten outsiders, with no walkthrough, sign up, find a court, check in, send a challenge, and find block and report (Section 4). We record where they stop, change the design, and rerun those tasks.
 - **Bugs:** Each failure in testing or use is a GitHub Issue with the screen, account, and server response.
