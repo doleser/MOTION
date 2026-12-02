@@ -199,7 +199,7 @@ function getVersionText(challenge: Challenge, status: ChallengeDisplayStatus): V
             label: 'INCOMING 1V1',
             labelHighlighted: true,
             title: 'YOU’VE BEEN CHALLENGED.',
-            note: 'Accept the plan now. You can meet at the court afterward.',
+            note: null,
           }
         : {
             label: `${side} · PENDING`,
