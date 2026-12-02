@@ -66,7 +66,7 @@ The flows above use the configured database and require its current migrations. 
 
 - **ON THE WAY**, neighborhood/access notes, and court-type text on map previews use sample or seeded metadata; court photos are not available yet. Court pins, check-in counts, KOTC activity, player search, and Elo stakes use database data.
 - Development builds expose **PROTOTYPE / LOCATION SCENARIOS** for simulated GPS outcomes. Release builds use real location.
-- Sign-up expects email confirmation to be disabled, as in the local Supabase configuration; hosted settings must match. There are no in-app email-verification, password-reset, or profile-editing screens.
+- Sign-up expects email confirmation to be disabled, as in the local Supabase configuration; hosted settings must match. Development builds (including Expo Go) show a placeholder **VERIFY YOUR EMAIL** pop-up after **Continue**: no email is sent, and **DEMO / EMAIL VERIFIED** moves on. There are no password-reset or profile-editing screens.
 
 ## Set up and run
 
@@ -82,20 +82,13 @@ npm ci
 
 **2. Add the database keys**
 
-Ask the team for the hosted Supabase URL and anon key. Then copy the example file (on Windows PowerShell: `copy .env.example .env`):
+`.env.example` already holds the hosted Supabase URL and anon key. Copy it to `.env` (on Windows PowerShell: `copy .env.example .env`):
 
 ```bash
 cp .env.example .env
 ```
 
-and fill in `.env`:
-
-```
-EXPO_PUBLIC_SUPABASE_URL=<hosted URL>
-EXPO_PUBLIC_SUPABASE_ANON_KEY=<hosted anon key>
-```
-
-`.env` is gitignored, so don't commit it. The anon key is the public key the app is meant to use, and the database still limits what it can read and write. Never put the service role key (an admin secret) in `.env`.
+`.env` is gitignored, so don't commit it. The anon key is the public key the app is meant to use, and row-level security still limits what it can read and write. Never put the service role key (an admin secret) in `.env` or `.env.example`.
 
 **3. Start the app**
 
