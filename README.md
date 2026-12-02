@@ -56,6 +56,8 @@ Direct casual matches show **BOTH CHECKED IN · CASUAL MATCH** and have no start
 
 ### View your profile
 
+Elo is your competitive skill rating, which increases or decreases based on confirmed ranked match results.
+
 **Profile** shows Elo, **WIN / LOSS**, **WIN RATE**, **STREAK**, and recent form. Records count confirmed ranked games only. **SIGN OUT** is below recent form; tap it and confirm **Sign out**. Use the same email and password to return.
 
 ### Beta notes
