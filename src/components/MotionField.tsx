@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useState, type ComponentRef, type Ref} from 'react';
 import {StyleSheet, Text, TextInput, type TextInputProps, View} from 'react-native';
 
 import {colors, radius, sizes, spacing, typography} from '../theme';
@@ -8,6 +8,10 @@ interface MotionFieldProps extends TextInputProps {
   label: string;
   /** Small line under the input. Its space is kept even when empty. */
   helper?: string;
+  /** Shown in red in place of the helper, with a red border. Null hides it. */
+  error?: string | null;
+  /** The input itself, e.g. to focus it. */
+  ref?: Ref<ComponentRef<typeof TextInput>>;
 }
 
 /**
@@ -17,6 +21,7 @@ interface MotionFieldProps extends TextInputProps {
 export function MotionField({
   label,
   helper,
+  error = null,
   onFocus,
   onBlur,
   style,
@@ -32,7 +37,12 @@ export function MotionField({
         accessibilityLabel={label}
         placeholderTextColor={colors.muted}
         selectionColor={colors.yellow}
-        style={[styles.input, isFocused && styles.inputFocused, style]}
+        style={[
+          styles.input,
+          isFocused && styles.inputFocused,
+          error !== null && styles.inputError,
+          style,
+        ]}
         onFocus={(event) => {
           setIsFocused(true);
           onFocus?.(event);
@@ -44,7 +54,11 @@ export function MotionField({
         {...inputProps}
       />
       {/* A space keeps the line's height so the layout doesn't jump. */}
-      <Text style={styles.helper}>{helper ?? ' '}</Text>
+      <Text
+        accessibilityRole={error !== null ? 'alert' : undefined}
+        style={[styles.helper, error !== null && styles.helperError]}>
+        {error ?? helper ?? ' '}
+      </Text>
     </View>
   );
 }
@@ -74,8 +88,15 @@ const styles = StyleSheet.create({
   inputFocused: {
     borderColor: colors.yellow,
   },
+  // After inputFocused, so the border stays red while typing.
+  inputError: {
+    borderColor: colors.error,
+  },
   helper: {
     ...typography.meta,
     color: colors.muted,
+  },
+  helperError: {
+    color: colors.error,
   },
 });
