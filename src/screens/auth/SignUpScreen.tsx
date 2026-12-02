@@ -12,7 +12,7 @@ import {
   EMAIL_MESSAGES,
   EMAIL_VERIFICATION_ENABLED,
   startVerification,
-} from './emailVerification';
+} from '../../services/emailVerification';
 import {SignUpScreenView} from './SignUpScreenView';
 import {useEmailSentSheet} from './useEmailSentSheet';
 

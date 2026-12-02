@@ -6,7 +6,7 @@ import {EmailSentSheet} from '../../components/EmailSentSheet';
 import type {AuthScreenProps} from '../../navigation/types';
 import {signInWithPassword} from '../../services/auth';
 import {getErrorMessage} from '../../services/errors';
-import {EMAIL_VERIFICATION_ENABLED, isUnverifiedLogin} from './emailVerification';
+import {EMAIL_VERIFICATION_ENABLED, isUnverifiedLogin} from '../../services/emailVerification';
 import {LoginScreenView} from './LoginScreenView';
 import {useEmailSentSheet} from './useEmailSentSheet';
 

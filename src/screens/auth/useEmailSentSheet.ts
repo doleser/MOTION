@@ -2,7 +2,7 @@ import {useCallback, useEffect, useEffectEvent, useState} from 'react';
 import {AppState} from 'react-native';
 
 import type {EmailSentStatus} from '../../components/EmailSentSheet';
-import {EMAIL_VERIFICATION_ENABLED, isVerified, resendVerification} from './emailVerification';
+import {EMAIL_VERIFICATION_ENABLED, isVerified, resendVerification} from '../../services/emailVerification';
 import {useResendCountdown} from './useResendCountdown';
 
 /** How often to check whether the user has tapped the link. */

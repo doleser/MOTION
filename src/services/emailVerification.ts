@@ -3,7 +3,7 @@
  * before the backend is connected. Nothing here reaches Supabase.
  *
  * TODO(Joonho): replace the body of each function with the real check-email,
- * sign-up, and automatic verification calls (through services/), then delete
+ * sign-up, and automatic verification calls, then delete
  * the test emails and set EMAIL_VERIFICATION_ENABLED to true.
  *
  * Test emails (any other address works normally):
