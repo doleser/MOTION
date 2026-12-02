@@ -1,36 +1,72 @@
 # Motion
 
-Motion is a mobile app for pickup basketball near the University of Washington. It shows which courts are nearby and gives new players an account with a starting Elo rating.
+Motion is a mobile app for pickup basketball near the University of Washington. Find nearby court activity, join King of the Court, and arrange casual or ranked 1v1 games.
 
 ## Documentation
 
 - **Living document (project spec):** [docs/LIVING_DOC.md](docs/LIVING_DOC.md), mirrored from the [Google Doc](https://docs.google.com/document/d/1OS1WY_1IL6_StwLFAFapJgoJ0kooe2TsrqxzqifeNa0/edit?usp=sharing)
 - **For developers:** this README, the [coding guidelines](coding-guidelines.md), and a README in each source folder: [screens](src/screens/README.md), [components](src/components/README.md), [navigation](src/navigation/README.md), and [services](src/services/README.md)
-- **For users:** [What works in this beta](#what-works-in-this-beta) below and the [beta landing page](https://doleser.github.io/MOTION/usability/). A full user guide is planned for the final release.
+- **For users:** the [short user guide](#short-user-guide) below and the [MOTION project page](https://doleser.github.io/MOTION/usability/).
 
-## What works in this beta
+## Short user guide
 
-**Working use case:** Use Case 1, a new player creates an account and gets a starting Elo.
+On a phone or emulator, follow [Set up and run](#set-up-and-run), then use the steps below. Once signed in, the bottom tabs are **Map**, **Search**, and **Profile**.
 
-On a phone or emulator, after following [Set up and run](#set-up-and-run):
+### Create an account
 
-1. Sign up with an email and a password (6+ characters) and confirm you're 18+.
-2. Pick a handle (3–16 letters, numbers, or underscores). Position, height, and play style are optional.
-3. Pick a skill level. The server stores the starting Elo:
-    - beginner: 400
-    - intermediate: 800
-    - advanced: 1200
-    - *skipped:* 800
-4. Pick a home court. That list comes from the `courts` table.
-5. Open the Profile tab. The Elo shown there is read back from `profiles.elo`.
+1. Choose **CREATE ACCOUNT**. Enter your name, email, and a password of at least 6 characters. Check **I'm 18 or older**, then **CONTINUE**.
+2. Choose an available username: 3–16 letters, numbers, or underscores. Add optional position, height, and play-style tags, then an optional home court; **SKIP FOR NOW** is available on both steps.
+3. Choose your experience level: beginner starts at 400 Elo, intermediate at 800, and advanced at 1200. Skipping starts at 800.
+4. Review your setup and select **CREATE ACCOUNT** to save it and sign in. You can browse the map even if you decline the location request.
 
-Sign-up creates the login and then saves the profile on the server. You don't need to confirm your email, so you stay signed in right after signing up. You can sign out from Profile and sign back in with the same email and password.
+Returning players use **LOG IN** with their email and password.
 
-**Not working yet:**
+### Find a court and check in
 
-- The map pins, the court card, and the player counts are sample data stored in the app, not loaded from the database
-- After checking in (location within 150 m), the checked-in court page runs King of the Court from the database: start, join, or leave a run, tap "I'm here", and report, confirm, or dispute each game. In development builds, PROTOTYPE / LOCATION SCENARIOS on the check-in sheet fakes the location
-- The Search tab's player search, profiles, and 1v1 challenges load from the database. The Elo stakes shown when sending a challenge are still sample numbers
+In **Map**, tap a court pin to preview activity, then **VIEW COURT DETAILS**. Switch **ALL COURTS** to **ACTIVE ONLY** to show courts with checked-in players. **HERE NOW** counts app check-ins, not everyone physically present.
+
+At an available court, choose **CHECK IN** → **VERIFY LOCATION**. Allow location access and be within 150 m. If location is off, use **RETRY LOCATION CHECK**; if too far away, move closer and try again. You can still browse counts without checking in.
+
+Check-in reveals eligible players at that court: King of the Court participants and your confirmed 1v1 opponent. It does not reveal every attendee, and your coordinates are not shown to other players. You can have one court check-in at a time; **Switch** changes courts. Visits expire after 3 hours: use **VERIFY CHECK-IN** when prompted. **GO TO COURT** reopens an active visit; **CHECK OUT** ends it and leaves any run.
+
+### Play King of the Court
+
+After checking in:
+
+- Tap **JOIN QUEUE** for an existing run, or **START KING OF THE COURT**, choose **RANKED** or **CASUAL**, then **START RUN**. The starter becomes King. Use the session selector when several runs exist.
+- When your spot opens, tap **I’M HERE** within 2 minutes. Missing once sends you to the back; missing twice consecutively removes you from the run.
+- After playing, either player taps **GAME FINISHED — REPORT RESULT**, picks the winner, then **SUBMIT MY RESULT**. The opponent chooses **CONFIRM RESULT** or **DISPUTE**. An unanswered report auto-confirms after 5 minutes.
+- The winner stays King and the loser rejoins the back. A dispute voids the game, sends both players to the back, and leaves the crown vacant. **LEAVE QUEUE** or **LEAVE RUN** keeps your court check-in active.
+
+**HOW KOTC WORKS** opens the rules. Ranked games change Elo only after confirmation. Casual runs still report results to rotate players, with no Elo or ranked-record changes.
+
+### Arrange a direct 1v1
+
+1. In **Search**, enter a username and open a player profile to see their rating and record. Search shows profiles, not live locations.
+2. Tap **CHALLENGE TO 1V1**, **CHOOSE A COURT**, and **CHOOSE A TIME**. Pick **Casual** or **Ranked** and a length of 15, 30, 45, or 60 minutes, then **SEND INVITATION**. Ranked Elo stakes come from the server.
+3. Open the inbox icon at the top right of Search. In **CHALLENGES**, incoming invitations appear under **NEEDS YOUR ANSWER**. Open one and choose **ACCEPT INVITATION** or **DECLINE**. Accepted matches move to **UPCOMING**; outgoing invitations wait under **WAITING**. Unanswered invitations expire at their scheduled start.
+
+### Play and finish a direct match
+
+Open an accepted match in the inbox. From 30 minutes before its scheduled start, **CHECK IN** opens the meeting screen. Choose **CHECK IN AT MEETING COURT** and verify location. Your opponent's readiness becomes visible after you check in.
+
+For ranked matches, once both players are checked in, either player taps **START MATCH**. This is available until the scheduled end and starts the match for both players. After playing, pick the winner and **SUBMIT MY RESULT**; **REPORT RESULT** reopens that screen. The opponent confirms or disputes through the inbox. Unanswered results auto-confirm after 24 hours; disputed games do not affect Elo or records.
+
+Direct casual matches show **BOTH CHECKED IN · CASUAL MATCH** and have no start/result button or recorded result.
+
+### View your profile
+
+Elo is your competitive skill rating, which increases or decreases based on confirmed ranked match results.
+
+**Profile** shows Elo, **WIN / LOSS**, **WIN RATE**, **STREAK**, and recent form. Records count confirmed ranked games only. **SIGN OUT** is below recent form; tap it and confirm **Sign out**. Use the same email and password to return.
+
+### Beta notes
+
+The flows above use the configured database and require its current migrations. Remaining limitations:
+
+- **ON THE WAY**, neighborhood/access notes, and court-type text on map previews use sample or seeded metadata; court photos are not available yet. Court pins, check-in counts, KOTC activity, player search, and Elo stakes use database data.
+- Development builds expose **PROTOTYPE / LOCATION SCENARIOS** for simulated GPS outcomes. Release builds use real location.
+- Sign-up expects email confirmation to be disabled, as in the local Supabase configuration; hosted settings must match. There are no in-app email-verification, password-reset, or profile-editing screens.
 
 ## Set up and run
 
@@ -73,7 +109,7 @@ The terminal prints a QR code. Make sure your phone is on the same Wi-Fi as your
 
 **4. Try it**
 
-Create an account as described in [What works in this beta](#what-works-in-this-beta).
+Create an account as described in the [short user guide](#short-user-guide).
 
 If you change `.env` later, restart Expo with `npx expo start -c` so the app picks up the new values.
 

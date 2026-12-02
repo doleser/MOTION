@@ -1,0 +1,660 @@
+WEBVTT
+
+1
+00:00:00.085 --> 00:00:03.683
+Hi, I'm Reed, and this is the
+gamma release of MOTION, our pickup
+
+2
+00:00:03.693 --> 00:00:05.435
+basketball app for the UDub area.
+
+3
+00:00:05.876 --> 00:00:08.636
+The whole team put a lot of effort
+in this release, and most of our
+
+4
+00:00:08.636 --> 00:00:10.365
+core features are now up and running.
+
+5
+00:00:11.052 --> 00:00:13.504
+Say you've got an hour between
+classes, you want to hoop.
+
+6
+00:00:13.902 --> 00:00:16.746
+First thing you wanna know is,
+is anyone playing at the IMA?
+
+7
+00:00:17.322 --> 00:00:20.959
+Usually, you text the group chat and hope
+someone answers before you walk over.
+
+8
+00:00:21.220 --> 00:00:23.628
+With MOTION, you can pull
+up the map and see how many
+
+9
+00:00:23.631 --> 00:00:24.966
+players are already checked in.
+
+10
+00:00:25.426 --> 00:00:28.246
+And if you're looking for a
+one-on-one, you can pick a time and
+
+11
+00:00:28.246 --> 00:00:29.578
+invite someone to meet you there.
+
+12
+00:00:30.051 --> 00:00:32.933
+Or if you're already at the court,
+you can jump into King of the Court.
+
+13
+00:00:33.152 --> 00:00:35.163
+Winner stays on, and next player's up.
+
+14
+00:00:35.742 --> 00:00:38.773
+First, though, I'll hand it over to
+Owen to show you how to get started
+
+15
+00:00:39.508 --> 00:00:43.953
+Hi, I'm Owen, and I'll show you how a
+new player gets into our app, MOTION.
+
+16
+00:00:44.499 --> 00:00:47.032
+Uh, our sign-up is pretty straightforward.
+
+17
+00:00:47.641 --> 00:00:51.730
+Uh, so we'll start with your
+name, uh, an email, password, and
+
+18
+00:00:51.730 --> 00:00:56.074
+then just check a box that you're
+eighteen or older, and tap Continue.
+
+19
+00:00:57.040 --> 00:00:59.179
+And then make a username.
+
+20
+00:00:59.195 --> 00:01:00.208
+These are unique.
+
+21
+00:01:00.247 --> 00:01:01.803
+It's how your friends find you.
+
+22
+00:01:02.324 --> 00:01:05.884
+Uh, so let's go Dogs.
+
+23
+00:01:06.901 --> 00:01:07.887
+No one's got it yet.
+
+24
+00:01:08.058 --> 00:01:08.665
+Perfect.
+
+25
+00:01:09.142 --> 00:01:12.815
+Uh, and then just a quick overview of your
+game, who you are as a basketball player.
+
+26
+00:01:13.153 --> 00:01:15.227
+Uh, I used to be a forward.
+
+27
+00:01:15.809 --> 00:01:22.017
+Uh, and then put in your height and
+some quick adjectives of your game.
+
+28
+00:01:22.687 --> 00:01:28.602
+Um, if you're not super familiar with
+basketball, uh, you can just skip
+
+29
+00:01:28.603 --> 00:01:32.583
+this, but it helps with your account.
+
+30
+00:01:33.416 --> 00:01:36.614
+Uh, and then pick a home court.
+
+31
+00:01:36.897 --> 00:01:38.548
+UW IMA is my favorite.
+
+32
+00:01:39.202 --> 00:01:43.779
+And then a quick skill overview, like
+how familiar are you with basketball?
+
+33
+00:01:44.159 --> 00:01:46.299
+Uh, this is for your Elo.
+
+34
+00:01:47.160 --> 00:01:50.135
+Say I'm intermediate, and
+then this is your player card.
+
+35
+00:01:51.145 --> 00:01:54.276
+Um, so this is what other players
+will see when they're looking for you.
+
+36
+00:01:54.735 --> 00:01:57.285
+Uh, and this is how you
+make an account for MOTION.
+
+37
+00:01:58.550 --> 00:01:58.889
+Thank you.
+
+38
+00:01:59.451 --> 00:02:01.728
+So once you have a profile,
+it's time to pick a court.
+
+39
+00:02:02.164 --> 00:02:06.278
+The map is showing courts near campus,
+and the number on each pin is how many
+
+40
+00:02:06.279 --> 00:02:07.793
+people are checked in there right now.
+
+41
+00:02:08.414 --> 00:02:09.979
+So let's open up the UW IMA.
+
+42
+00:02:10.681 --> 00:02:13.408
+So as you can see, there's three
+people here right now, and it
+
+43
+00:02:13.408 --> 00:02:16.398
+goes up when someone checks in
+and it drops when someone checks
+
+44
+00:02:16.398 --> 00:02:18.020
+out or their check-in expires.
+
+45
+00:02:18.656 --> 00:02:20.173
+For privacy, you don't see their names.
+
+46
+00:02:20.186 --> 00:02:23.456
+You only see how busy the court is, so
+you can decide whether to head over.
+
+47
+00:02:25.155 --> 00:02:26.412
+Let's view the court details.
+
+48
+00:02:27.030 --> 00:02:29.951
+Like before, you can see how many
+people are here right now or on their
+
+49
+00:02:29.951 --> 00:02:31.543
+way if they have a game scheduled here.
+
+50
+00:02:32.056 --> 00:02:33.799
+The rest of the row describes the court.
+
+51
+00:02:33.928 --> 00:02:36.903
+It's indoor, it's full court,
+and it's only for UW students.
+
+52
+00:02:37.687 --> 00:02:41.082
+Names, profiles, and queue stay
+hidden until you're actually there.
+
+53
+00:02:41.717 --> 00:02:44.560
+From here, you can choose this
+court, then you invite someone
+
+54
+00:02:44.742 --> 00:02:45.748
+and meet them at the IMA.
+
+55
+00:02:51.375 --> 00:02:55.184
+Hello, I will now be walking through
+the, um, searching of the feature for
+
+56
+00:02:55.187 --> 00:02:58.330
+searching a person's profile and then
+being able to challenge them to a 1v1.
+
+57
+00:02:58.639 --> 00:03:03.414
+Let's say that on this side we have
+Colton as, um, the player, the user, and
+
+58
+00:03:03.414 --> 00:03:05.042
+on this side we have Johnny as the user.
+
+59
+00:03:05.421 --> 00:03:07.807
+Colton wants to challenge Johnny to a 1v1.
+
+60
+00:03:08.257 --> 00:03:11.795
+Colton must first search up Johnny's
+username, um, and s-this displays that
+
+61
+00:03:11.796 --> 00:03:16.006
+Johnny has Elo rating of eight hundred,
+a win record of zero zero 'cause they
+
+62
+00:03:16.010 --> 00:03:18.753
+don't have-- Johnny hasn't played any game
+yet, uh, no win rate because he doesn't
+
+63
+00:03:18.761 --> 00:03:21.765
+have played any games yet, and then the
+streak, and then their most recent game.
+
+64
+00:03:22.225 --> 00:03:24.321
+Let's say that Colton wants
+to challenge onto a 1v1.
+
+65
+00:03:24.545 --> 00:03:27.962
+Colton first chooses what court that
+he wants to play Johnny to a 1v1 at.
+
+66
+00:03:28.161 --> 00:03:30.134
+So let's just say that he wants
+to play Johnny at the Net court.
+
+67
+00:03:30.910 --> 00:03:33.188
+Um, he wants to play Johnny
+at eight fifteen today, and
+
+68
+00:03:33.189 --> 00:03:34.378
+it would be a ranked match.
+
+69
+00:03:34.672 --> 00:03:38.546
+A casual match would mean that the
+game would not count towards their,
+
+70
+00:03:38.772 --> 00:03:40.240
+um, record and their Elo rating.
+
+71
+00:03:40.393 --> 00:03:43.726
+A ranked match would count towards
+the Elo rating and is a chance for
+
+72
+00:03:43.726 --> 00:03:44.800
+a person to improve their record.
+
+73
+00:03:45.159 --> 00:03:47.979
+So let's just say the game is
+around thirty minutes, um, and then
+
+74
+00:03:47.981 --> 00:03:49.081
+Colton can send the invitation.
+
+75
+00:03:49.684 --> 00:03:52.890
+After the Colton has sent the
+invitation, Johnny can check his inbox
+
+76
+00:03:53.010 --> 00:03:56.553
+and see that, oh yeah, Colton has sent
+an invitation to, uh, to play 1v1.
+
+77
+00:03:56.759 --> 00:03:58.603
+He can either decline or
+accept the invitation.
+
+78
+00:03:58.972 --> 00:04:02.713
+Um, Johnny, uh, accepts the
+invitation, and then he has, um…
+
+79
+00:04:02.775 --> 00:04:05.943
+Now we can check over to Colton's
+inbox, and we see that since it's thirty
+
+80
+00:04:05.943 --> 00:04:11.092
+minutes right before the, um, game
+time, s- uh, game scheduled starting
+
+81
+00:04:11.093 --> 00:04:13.966
+time, um, Col- Colton can check in
+and John can also check in as well.
+
+82
+00:04:14.359 --> 00:04:15.968
+So let's just say that
+Colton is checking in.
+
+83
+00:04:16.557 --> 00:04:17.501
+He checks in at the court.
+
+84
+00:04:18.974 --> 00:04:22.162
+Um, the app verifies the location, and
+now he's waiting for Johnny to check in.
+
+85
+00:04:22.828 --> 00:04:24.493
+Johnny, on his end, is checking in now.
+
+86
+00:04:24.673 --> 00:04:26.469
+Um, he's at the location,
+and he's checking in.
+
+87
+00:04:26.894 --> 00:04:31.371
+Um, after a few seconds, on Colton's
+side, we can see that, um, it will show
+
+88
+00:04:31.371 --> 00:04:32.731
+the period that Johnny is now ready.
+
+89
+00:04:33.027 --> 00:04:34.393
+So either player can start the match.
+
+90
+00:04:34.500 --> 00:04:36.518
+Let's just say that, um,
+Colton has started the match.
+
+91
+00:04:36.925 --> 00:04:41.734
+Um, after their 1v1 game, um,
+Colton can choose who is the winner.
+
+92
+00:04:41.932 --> 00:04:43.407
+Let's just say that Colton won the game.
+
+93
+00:04:43.966 --> 00:04:46.871
+He submits his result, and now he's
+waiting for Johnny to confirm the result.
+
+94
+00:04:47.788 --> 00:04:50.589
+Um, Johnny can either confirm
+the result or dispute it.
+
+95
+00:04:50.914 --> 00:04:54.410
+When he disputes it, it means that,
+um, the game will not count towards
+
+96
+00:04:54.413 --> 00:04:57.555
+both persons' record, and that
+would result into no Elo change.
+
+97
+00:04:57.854 --> 00:05:00.678
+While if he confirms result, then he
+would-- Johnny would lose some Elo
+
+98
+00:05:00.678 --> 00:05:02.482
+rating while Colton would gain some Elo.
+
+99
+00:05:02.772 --> 00:05:05.737
+So let's just say that Colton won
+the game, um, Johnny confirmed it.
+
+100
+00:05:06.109 --> 00:05:09.576
+Um, on this end, we can see that
+Johnny lost sixteen, uh, Elo,
+
+101
+00:05:09.778 --> 00:05:10.872
+while Colton gained sixteen.
+
+102
+00:05:11.070 --> 00:05:14.816
+So yeah, that is the, um,
+flow behind 1v1 and challenge,
+
+103
+00:05:15.132 --> 00:05:16.474
+um, challenging, uh, feature.
+
+104
+00:05:17.339 --> 00:05:18.190
+Hey, everybody.
+
+105
+00:05:18.475 --> 00:05:23.599
+I just wanna go over, um, the
+King of the Court feature.
+
+106
+00:05:24.308 --> 00:05:28.353
+If you go to our UW IMA, we are already
+checked into this court, um, so the Check
+
+107
+00:05:28.353 --> 00:05:33.602
+In feature, uh, doesn't exist, but the
+Go To Court, uh, feature, uh, comes up.
+
+108
+00:05:33.941 --> 00:05:36.448
+And once we're in the court, we
+see that there's a King of the
+
+109
+00:05:36.449 --> 00:05:38.474
+Court game running at the UW IMA.
+
+110
+00:05:38.892 --> 00:05:40.485
+Uh, there's one session.
+
+111
+00:05:40.487 --> 00:05:43.173
+If I want to start another run,
+I can go ahead and do that.
+
+112
+00:05:43.304 --> 00:05:47.784
+Um, but since there's nobody else
+here, I will join, um, this player.
+
+113
+00:05:47.940 --> 00:05:50.564
+And so I join this queue, and here I am.
+
+114
+00:05:50.820 --> 00:05:57.662
+Um, and since I'm next in line, it gives
+me two minutes, uh, to, uh, to accept a
+
+115
+00:05:57.662 --> 00:06:01.540
+spot that's open, or else I miss it, and
+I'm back in the li-- I'm back in line.
+
+116
+00:06:02.566 --> 00:06:05.352
+Once I hit I'm Here, we
+get to play our game.
+
+117
+00:06:05.942 --> 00:06:12.138
+Um, and once the game ends, I
+can hit Game Finished, Report
+
+118
+00:06:12.138 --> 00:06:17.885
+Results, and I report that I won.
+
+119
+00:06:18.748 --> 00:06:24.406
+And what this does is, uh, sends
+the other user, um, just to
+
+120
+00:06:24.407 --> 00:06:26.571
+confirm, um, the result I put in.
+
+121
+00:06:26.935 --> 00:06:29.105
+Uh, they could either
+confirm it or dispute it.
+
+122
+00:06:29.514 --> 00:06:34.779
+In this case, I'll confirm it, and then if
+we go back here, we can see that we won.
+
+123
+00:06:35.325 --> 00:06:36.504
+We won our first game.
+
+124
+00:06:36.766 --> 00:06:38.241
+Our Elo has been updated.
+
+125
+00:06:38.626 --> 00:06:43.507
+I'll quickly show, um, a
+dispute and what would happen.
+
+126
+00:06:45.001 --> 00:06:45.685
+And…
+
+127
+00:06:46.693 --> 00:06:48.609
+Or maybe I'll show it from the other side.
+
+128
+00:06:49.018 --> 00:06:49.595
+Um-
+
+129
+00:06:52.262 --> 00:06:54.811
+On the other end, I submit the
+results, and then we can see
+
+130
+00:06:54.812 --> 00:06:56.209
+that we can confirm our results.
+
+131
+00:06:56.776 --> 00:07:02.111
+And then, um, it says that, um,
+the-- our, our opponent won.
+
+132
+00:07:02.237 --> 00:07:05.147
+I disagree with that, uh,
+so I wanna dispute that.
+
+133
+00:07:06.412 --> 00:07:12.823
+Once we dispute, uh, there's no changes,
+but we go-- we both go back in line
+
+134
+00:07:15.708 --> 00:07:18.670
+Within the next week, we hope to
+implement an appeal system, which will
+
+135
+00:07:18.672 --> 00:07:21.847
+allow players to dispute game results
+that they feel were determined unfairly.
+
+136
+00:07:22.378 --> 00:07:25.956
+We will also add UI updates that will
+make core activity easier to read and
+
+137
+00:07:25.956 --> 00:07:27.695
+generally improve user experience.
+
+138
+00:07:28.318 --> 00:07:31.805
+We will also add player blocking, allowing
+players to block invitations from other
+
+139
+00:07:31.805 --> 00:07:34.014
+accounts to minimalize toxic behavior.
+
+140
+00:07:34.887 --> 00:07:38.660
+We will also add an e-email confirmation
+feature, which will verify emails
+
+141
+00:07:38.661 --> 00:07:42.158
+when creating accounts, allowing for
+account recovery and also minimizing
+
+142
+00:07:42.158 --> 00:07:44.305
+the creation of fake or bot accounts.
+
+143
+00:07:45.146 --> 00:07:45.937
+Thank you for watching.

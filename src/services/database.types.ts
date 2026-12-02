@@ -240,35 +240,35 @@ isOneToOne: false
                     "created_at"?: string,"reason": string,"report_id"?: never,"reported_id": string,"reporter_id": string
                   }
                   Update: {
-                    "created_at"?: string,"reason"?: string,"report_id"?: never,"reported_id"?: string,"reporter_id"?: string
+                    "created_at"?: string,"reason"?: string,"reported_id"?: string,"reporter_id"?: string
                   }
                   Relationships: [
                     {
-      foreignKeyName: "reports_reported_id_fkey"
-      columns: ["reported_id"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["user_id"]
-    },{
-      foreignKeyName: "reports_reporter_id_fkey"
-      columns: ["reporter_id"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["user_id"]
-    }
+                      foreignKeyName: "reports_reported_id_fkey"
+                      columns: ["reported_id"]
+                      isOneToOne: false
+                      referencedRelation: "profiles"
+                      referencedColumns: ["user_id"]
+                    },{
+                      foreignKeyName: "reports_reporter_id_fkey"
+                      columns: ["reporter_id"]
+                      isOneToOne: false
+                      referencedRelation: "profiles"
+                      referencedColumns: ["user_id"]
+                    }
                   ]
-                },"session_players": {
+                },"rate_limit_hits": {
                   Row: {
-                    "here_deadline": string | null,"joined_at": string,"left_at": string | null,"left_reason": string | null,"missed_here_count": number,"on_court_at": string | null,"queue_position": number | null,"session_id": number,"state": string,"user_id": string
+                    "bucket": string,"hit_at": string,"hit_id": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "here_deadline"?: string | null,"joined_at"?: string,"left_at"?: string | null,"left_reason"?: string | null,"missed_here_count"?: number,"on_court_at"?: string | null,"queue_position"?: number | null,"session_id": number,"state": string,"user_id": string
+                    "bucket": string,"hit_at"?: string,"hit_id"?: never
                   }
                   Update: {
-                    "here_deadline"?: string | null,"joined_at"?: string,"left_at"?: string | null,"left_reason"?: string | null,"missed_here_count"?: number,"on_court_at"?: string | null,"queue_position"?: number | null,"session_id"?: number,"state"?: string,"user_id"?: string
+                    "bucket"?: string,"hit_at"?: string,"hit_id"?: never
                   }
-                  Relationships: [
+                  Relationships: []
                     {
       foreignKeyName: "session_players_session_id_fkey"
       columns: ["session_id"]
@@ -415,6 +415,28 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"complete_profile_for_user":
+{ Args: { "p_height_cm"?: number,"p_home_court_id"?: number,"p_level": string,"p_position"?: string,"p_real_name"?: string,"p_tags"?: (string)[],"p_user_id": string,"p_username": string }; Returns: {
+              "appeal_count": number,
+"created_at": string,
+"elo": number,
+"height_cm": number | null,
+"home_court_id": number | null,
+"onboarded_at": string | null,
+"open_to_challenges": boolean,
+"position": string | null,
+"ranked_banned_until": string | null,
+"real_name": string | null,
+"tags": (string)[] | null,
+"user_id": string,
+"username": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "profiles"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "confirm_kotc_here":
 { Args: { "p_session_id": number }; Returns: undefined
                            },
@@ -471,6 +493,9 @@ isOneToOne: false
       } },
 "elo_delta":
 { Args: { "p_loser_elo": number,"p_winner_elo": number }; Returns: number
+                           },
+"email_exists":
+{ Args: { "p_email": string }; Returns: boolean
                            },
 "expire_check_ins":
 { Args: Record<PropertyKey, never>; Returns: number
@@ -674,6 +699,9 @@ isOneToOne: false
                            },
 "start_kotc_session":
 { Args: { "p_court_id": number,"p_ranked": boolean }; Returns: number
+                           },
+"take_rate_limit":
+{ Args: { "p_bucket": string,"p_limit": number,"p_window": string }; Returns: boolean
                            },
 "unblock_user":
 { Args: { "p_user_id": string }; Returns: undefined

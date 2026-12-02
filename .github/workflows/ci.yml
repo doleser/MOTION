@@ -44,6 +44,15 @@ jobs:
       # Skipped until Jest is set up and package.json has a "test" script.
       - name: Unit tests
         run: npm run test --if-present
+        
+      - name: Edge Functions type check
+        run: npm run check:functions
+
+      - name: Edge Functions lint
+        run: npm run lint:functions
+
+      - name: Edge Functions unit tests
+        run: npm run test:functions
 
   database:
     runs-on: ubuntu-latest

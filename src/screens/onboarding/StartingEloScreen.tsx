@@ -74,12 +74,13 @@ function buildSummary(draft: OnboardingDraft, courts: Court[] | null): SignUpSum
  * Last sign-up step. Shows the provisional Elo for the chosen level and a
  * summary of the answers. "Create account" saves everything in one call
  * (showing the Creating account screen meanwhile), signs the user in, asks
- * for location, then lets the root switch to the map.
+ * for location, then opens the first-time guide. Sign-up keeps "finishing"
+ * until the guide's Got it, which lets the root switch to the map.
  * StartingEloScreenView draws the screen.
  */
 export function StartingEloScreen({navigation}: AuthScreenProps<'StartingElo'>) {
   const {draft} = useOnboardingDraft();
-  const {setFinishingSignUp, refreshProfile} = useAuth();
+  const {setFinishingSignUp} = useAuth();
   const [error, setError] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [courts, setCourts] = useState<Court[] | null>(null);
@@ -162,15 +163,13 @@ export function StartingEloScreen({navigation}: AuthScreenProps<'StartingElo'>) 
       return;
     }
 
-    // Signed in now. Supabase reported the sign-in before the profile was
-    // saved, so load it again to get the username (the root needs it to
-    // pick the map over FinishSetup).
-    await refreshProfile();
-    // The location question pops up over the Creating account screen; then
-    // the root switches to the map (which also removes these screens and
-    // the draft).
+    // Signed in now. The location question pops up over the Creating account
+    // screen; then the guide replaces this screen. The guide's Got it reloads
+    // the profile and lets the root switch to the map (which also removes
+    // these screens and the draft).
     await askForLocation();
-    setFinishingSignUp(false);
+    setCreating(false); // Turns off the "don't leave" guard, so replace works.
+    navigation.replace('FirstTimeGuide');
   }
 
   return (
