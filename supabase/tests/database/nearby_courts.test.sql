@@ -34,14 +34,20 @@ insert into public.check_ins (user_id, court_id, checked_in_at, expires_at, chec
 -- ---------------------------------------------------------
 -- Radius search
 -- ---------------------------------------------------------
+-- Only the seed courts count here, so the answer stays the same on a database
+-- that also has the Seattle import (supabase/courts_seattle.sql).
 select results_eq(
-  $$ select name from public.nearby_courts(47.653522, -122.301431, 1500) $$,
+  $$ select name from public.nearby_courts(47.653522, -122.301431, 1500)
+      where name in ('UW IMA', 'Denny Courts', 'Laurelhurst Half Court', 'Ravenna Park',
+                     'Green Lake Half Court', 'Green Lake Full Court') $$,
   $$ values ('UW IMA'::text), ('Denny Courts'::text) $$,
   'from the IMA at 1.5 km: the IMA, then Denny Courts'
 );
 
 select results_eq(
-  $$ select name from public.nearby_courts(47.653522, -122.301431, 500) $$,
+  $$ select name from public.nearby_courts(47.653522, -122.301431, 500)
+      where name in ('UW IMA', 'Denny Courts', 'Laurelhurst Half Court', 'Ravenna Park',
+                     'Green Lake Half Court', 'Green Lake Full Court') $$,
   $$ values ('UW IMA'::text) $$,
   'a smaller radius leaves farther courts out'
 );

@@ -40,3 +40,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# court import downloads (scripts/import-courts/import-courts.mts)
+scripts/import-courts/.cache/
