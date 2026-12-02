@@ -109,6 +109,7 @@ describe('createChallenge', () => {
     ['22023', 'Declined in the last 24 hours.', 'challenge_cooldown'],
     ['22023', 'You already have a match at that time.', 'challenger_busy'],
     ['22023', 'You already sent a challenge for that time.', 'challenge_time_taken'],
+    ['22023', 'Ranked play is temporarily restricted.', 'ranked_restricted'],
   ])('maps %s "%s" to %s', async (code, message, expected) => {
     rpc.mockResolvedValue({data: null, error: {code, message}});
 
