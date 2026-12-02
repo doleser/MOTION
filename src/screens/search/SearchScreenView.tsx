@@ -58,10 +58,9 @@ export function SearchScreenView({
     <View style={styles.root}>
       {/* Bottom edge left out: the tab bar already sits above the home bar. */}
       <SafeAreaView style={styles.screen} edges={['top']}>
-        {/* A tab, so there's nothing to go back to: no back arrow. */}
+        {/* A tab, so there's nothing to go back to: no back arrow. No title
+            either (FIND PLAYERS below says it): just the inbox on the right. */}
         <ScreenHeader
-          title="PLAYER SEARCH"
-          // Figma: the title starts at the left edge, with no gap for an arrow.
           reserveBackSpace={false}
           right={<InboxButton count={pendingCount} onPress={onOpenInbox} />}
         />

@@ -7,7 +7,8 @@ import {colors, opacity, sizes, spacing, typography} from '../theme';
 import BackIcon from '../../assets/icons/back.svg';
 
 interface ScreenHeaderProps {
-  title: string;
+  /** Leave out for a bar with only buttons (e.g. the Search and Profile tabs). */
+  title?: string;
   /**
    * Called when the back arrow is tapped. The screen decides what "back"
    * means. Leave it out to hide the arrow (e.g. while an account is being
@@ -46,9 +47,14 @@ export function ScreenHeader({
         // Empty space the size of the arrow, so the title doesn't move.
         <View style={styles.back} />
       ) : null}
-      <Text style={styles.title} numberOfLines={1}>
-        {title}
-      </Text>
+      {title ? (
+        <Text style={styles.title} numberOfLines={1}>
+          {title}
+        </Text>
+      ) : (
+        // Empty space where the title would be, so `right` stays at the right edge.
+        <View style={styles.spacer} />
+      )}
       {right}
     </View>
   );
@@ -76,6 +82,9 @@ const styles = StyleSheet.create({
   title: {
     ...typography.ui,
     color: colors.text,
+    flex: 1,
+  },
+  spacer: {
     flex: 1,
   },
 });

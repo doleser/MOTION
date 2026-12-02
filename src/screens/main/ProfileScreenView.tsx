@@ -52,10 +52,9 @@ export function ProfileScreenView({
   return (
     // Bottom edge left out: the tab bar already sits above the home bar.
     <SafeAreaView style={styles.screen} edges={['top']}>
-      {/* A tab, so there's nothing to go back to: no back arrow, and the
-          title starts at the left edge (same as Player Search). */}
+      {/* A tab, so there's nothing to go back to: no back arrow. No title
+          either: just the buttons on the right (same as Search). */}
       <ScreenHeader
-        title="YOUR PROFILE"
         reserveBackSpace={false}
         right={
           <View style={styles.headerButtons}>
