@@ -1010,7 +1010,6 @@ A court status should not stay occupied when people leave without checking out.
 - A check-in expires after 3 hours.
 - Leaving the 150m radius around the court checks the player out within 5 minutes (Expo Go can’t track location in the background, so it runs the check when the user reopens the app).
 - If location updates stop, the app asks the user if they are still at the court, and checks the player out if they do not answer.
-- A "heading here" claim expires after 60 minutes.
 
 ## Database
 

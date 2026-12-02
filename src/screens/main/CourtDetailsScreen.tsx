@@ -152,11 +152,6 @@ export function CourtDetailsScreen({navigation, route}: MapScreenProps<'CourtDet
               <Text style={styles.statLabel}>HERE NOW</Text>
             </View>
             <View style={styles.statDivider} />
-            <View style={[styles.stat, styles.middleStat]}>
-              <Text style={styles.statValue}>{twoDigits(court.onTheWay)}</Text>
-              <Text style={styles.statLabel}>ON THE WAY</Text>
-            </View>
-            <View style={styles.statDivider} />
             <View style={[styles.stat, styles.lastStat]}>
               {court.indoor === null ? null : (
                 <Text style={styles.courtType}>{court.indoor ? 'INDOOR' : 'OUTDOOR'}</Text>
@@ -275,16 +270,12 @@ const styles = StyleSheet.create({
   stat: {
     justifyContent: 'flex-start',
   },
-  // Figma column widths: 113 | 141 | 96 (separators at 113 and 254).
+  // Figma column widths: 113 | 237 (separator at 113).
   firstStat: {
     flex: 113,
   },
-  middleStat: {
-    flex: 140,
-    paddingLeft: 21,
-  },
   lastStat: {
-    flex: 95,
+    flex: 236,
     paddingLeft: 22,
     paddingTop: 9,
   },
