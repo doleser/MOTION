@@ -66,7 +66,7 @@ The flows above use the configured database and require its current migrations. 
 
 - **ON THE WAY**, neighborhood/access notes, and court-type text on map previews use sample or seeded metadata; court photos are not available yet. Court pins, check-in counts, KOTC activity, player search, and Elo stakes use database data.
 - Development builds expose **PROTOTYPE / LOCATION SCENARIOS** for simulated GPS outcomes. Release builds use real location.
-- Sign-up expects email confirmation to be disabled, as in the local Supabase configuration; hosted settings must match. Development builds (including Expo Go) show a placeholder **VERIFY YOUR EMAIL** pop-up after **Continue**: no email is sent, and **DEMO / EMAIL VERIFIED** moves on. There are no password-reset or profile-editing screens.
+- Sign-up expects email confirmation to be disabled, as it is on hosted. Development builds (including Expo Go) show a placeholder **VERIFY YOUR EMAIL** pop-up after **Continue**: no email is sent, and **DEMO / EMAIL VERIFIED** moves on. There are no password-reset or profile-editing screens.
 
 ## Set up and run
 
