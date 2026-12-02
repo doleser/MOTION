@@ -111,6 +111,7 @@ const MESSAGES = {
   challenge_too_far_ahead: `Pick a time within the next ${MAX_DAYS_AHEAD} days.`,
   invalid_match_length: 'Pick a match length of 15, 30, 45, or 60 minutes.',
   player_not_found: "We couldn't find that player.",
+  elo_gap_too_large: 'Ranked challenges require players to be within 150 Elo points.',
   court_not_found: "We couldn't find that court.",
   challenge_not_found: "We couldn't find that challenge.",
   challenge_expired: 'This challenge has expired.',
@@ -135,6 +136,7 @@ type ChallengeErrorCode = keyof typeof MESSAGES;
  */
 const DB_MESSAGES: Record<string, ChallengeErrorCode> = {
   'Player not found.': 'player_not_found',
+  'Ranked challenges require players to be within 150 Elo points.': 'elo_gap_too_large',
   'Court not found.': 'court_not_found',
   'Pick a match length of 15, 30, 45, or 60 minutes.': 'invalid_match_length',
   'That time has passed.': 'challenge_time_passed',

@@ -23,6 +23,7 @@ export type ServiceErrorCode =
   | 'court_not_found'
   // Player profiles and challenges (players.ts, challenges.ts)
   | 'player_not_found'
+  | 'elo_gap_too_large'
   | 'invalid_match_length'
   | 'challenge_time_passed'
   | 'challenge_too_far_ahead'

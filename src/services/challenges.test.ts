@@ -100,6 +100,7 @@ describe('createChallenge', () => {
   it.each([
     ['42501', 'Not signed in.', 'not_signed_in'],
     ['22023', 'Player not found.', 'player_not_found'],
+    ['22023', 'Ranked challenges require players to be within 150 Elo points.', 'elo_gap_too_large'],
     ['22023', 'Court not found.', 'court_not_found'],
     ['22023', 'Pick a match length of 15, 30, 45, or 60 minutes.', 'invalid_match_length'],
     ['22023', 'That time has passed.', 'challenge_time_passed'],

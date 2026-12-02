@@ -6,7 +6,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(50);
+select plan(52);
 
 -- Alice is the caller in most tests. Dev has challenges turned off. Erin blocked Alice.
 -- Finn never finished sign-up. Gwen and Hank have no history with Alice.
@@ -18,7 +18,8 @@ insert into auth.users (id, email) values
   ('55555555-5555-5555-5555-555555555555', 'erin@test.local'),
   ('66666666-6666-6666-6666-666666666666', 'finn@test.local'),
   ('77777777-7777-7777-7777-777777777777', 'gwen@test.local'),
-  ('88888888-8888-8888-8888-888888888888', 'hank@test.local');
+  ('88888888-8888-8888-8888-888888888888', 'hank@test.local'),
+  ('99999999-9999-9999-9999-999999999999', 'ivy@test.local');
 
 update public.profiles as p
    set username = v.username,
@@ -33,9 +34,15 @@ update public.profiles as p
     ('55555555-5555-5555-5555-555555555555'::uuid, 'erin', 'Erin Eng', true, true),
     ('66666666-6666-6666-6666-666666666666'::uuid, 'finn', 'Finn Fox', true, false),
     ('77777777-7777-7777-7777-777777777777'::uuid, 'gwen', 'Gwen Gray', true, true),
-    ('88888888-8888-8888-8888-888888888888'::uuid, 'hank', 'Hank Hill', true, true)
+    ('88888888-8888-8888-8888-888888888888'::uuid, 'hank', 'Hank Hill', true, true),
+    ('99999999-9999-9999-9999-999999999999'::uuid, 'ivy', 'Ivy Irving', true, true)
   ) as v (user_id, username, real_name, open, finished)
  where p.user_id = v.user_id;
+
+update public.profiles
+   set elo = (select elo + 150 from public.profiles
+                where user_id = '11111111-1111-1111-1111-111111111111')
+ where user_id = '99999999-9999-9999-9999-999999999999';
 
 insert into public.blocks (blocker_id, blocked_id) values
   ('55555555-5555-5555-5555-555555555555', '11111111-1111-1111-1111-111111111111');
@@ -133,6 +140,11 @@ select throws_ok(
        (select court_id from public.courts where name = 'Denny Courts'), now() + interval '1 day', 60) $$,
   '22023', 'You can''t challenge yourself.', 'challenging yourself is rejected');
 select throws_ok(
+  $$ select public.create_challenge('99999999-9999-9999-9999-999999999999', true,
+       (select court_id from public.courts where name = 'Denny Courts'), now() + interval '1 day', 60) $$,
+  '22023', 'Ranked challenges require players to be within 150 Elo points.',
+  'a ranked challenge at the 150-point Elo boundary is rejected');
+select throws_ok(
   $$ select public.create_challenge('55555555-5555-5555-5555-555555555555', true,
        (select court_id from public.courts where name = 'Denny Courts'), now() + interval '1 day', 60) $$,
   '22023', 'Player not found.', 'a blocked player is rejected without revealing the block');
@@ -184,6 +196,11 @@ select results_eq(
 select throws_ok(
   $$ select * from public.get_challenge(999) $$,
   '22023', 'Challenge not found.', 'a challenge that doesn''t exist');
+select ok(
+  public.create_challenge('99999999-9999-9999-9999-999999999999', false,
+    (select court_id from public.courts where name = 'Denny Courts'),
+    now() + interval '5 days', 30) is not null,
+  'a casual challenge at the 150-point Elo boundary is allowed');
 
 -- ---------------------------------------------------------
 -- Accept, decline, cancel
