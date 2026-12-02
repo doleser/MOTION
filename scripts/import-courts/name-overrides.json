@@ -1,0 +1,21 @@
+{
+  "_about": "Hand fixes for import-courts.ts. Key: an OpenStreetMap pitch (way/<id>) or a Seattle Parks point (pma/<PMAID>); for a merged court, any of its pitches works. Value: {\"name\": \"...\"} or {\"skip\": true}, plus a note saying why. These pitches aren't inside any mapped park or school, so the script can't name them by itself.",
+
+  "way/236744769": {"name": "Southwest Community Center", "note": "City community center 55 m away; nothing else nearby."},
+  "way/427227280": {"name": "Saint Alphonsus School", "note": "Two pitches between Saint Alphonsus School, Parish, and Family Center (55-80 m)."},
+  "way/771727166": {"name": "Rainier Valley Leadership Academy", "note": "School 39 m away."},
+  "way/876047776": {"name": "Holy Rosary School", "note": "Holy Rosary School and its Lanigan Gym 70-95 m away."},
+  "way/876047794": {"name": "Cascadia Elementary School", "note": "Two pitches 55 m from the school; nothing else nearby."},
+  "way/1017472747": {"name": "Dearborn Park International Elementary School", "note": "Three pitches in a row 100-120 m from the school. Check on a map."},
+  "way/1254734814": {"name": "Our Lady of the Lake School", "note": "Two pitches 52-64 m from the school."},
+
+  "way/455443826": {"skip": true, "note": "Houses and apartments only within 200 m (Capitol Hill). Probably private."},
+  "way/1060346734": {"skip": true, "note": "Magnolia, houses only within 200 m. Probably a home court."},
+  "way/1060346735": {"skip": true, "note": "Magnolia, houses only within 200 m. Probably a home court."},
+  "way/1060362402": {"skip": true, "note": "Magnolia, houses only within 200 m. Probably a home court."},
+  "way/1060362409": {"skip": true, "note": "Magnolia, houses only within 200 m. Probably a home court."},
+  "way/1447452168": {"skip": true, "note": "Magnolia, houses only within 200 m. Probably a home court."},
+  "way/1447455239": {"skip": true, "note": "Laurelhurst waterfront, houses only within 200 m. Probably a home court."},
+  "way/1447455240": {"skip": true, "note": "Laurelhurst waterfront, houses only within 200 m. Probably a home court."},
+  "way/1447455242": {"skip": true, "note": "Laurelhurst waterfront, houses only within 200 m. Probably a home court."}
+}
