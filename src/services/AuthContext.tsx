@@ -28,16 +28,19 @@ export interface AuthState {
   session: Session | null;
   /** The signed-in user's profile; null when signed out or still loading. */
   profile: Profile | null;
-  /** Re-fetches the profile, e.g. after onboarding saves it. */
-  refreshProfile: () => Promise<void>;
+  /**
+   * Re-fetches the profile, e.g. after onboarding saves it. Resolves with the
+   * new profile, or null if it couldn't be loaded.
+   */
+  refreshProfile: () => Promise<Profile | null>;
   /**
    * True while the last sign-up step is finishing. The root keeps showing
    * the sign-up screens, even once signed in, until this goes back to false.
    */
   isFinishingSignUp: boolean;
   /**
-   * StartingElo turns this on before creating the account, and off once the
-   * location question is answered (or creating the account failed).
+   * StartingElo turns this on before creating the account. The first-time
+   * guide turns it off at Got it (StartingElo does if creating failed).
    */
   setFinishingSignUp: (finishing: boolean) => void;
 }
@@ -57,17 +60,20 @@ export function AuthProvider({children}: {children: ReactNode}) {
   // request (e.g. from before sign-up saved the username) can't win.
   const latestLoad = useRef(0);
 
-  const loadProfile = useCallback(async (userId: string) => {
+  /** Loads and shows the profile. Returns it, or null if it wasn't used. */
+  const loadProfile = useCallback(async (userId: string): Promise<Profile | null> => {
     const loadNumber = ++latestLoad.current;
     try {
       const loaded = await getMyProfile();
       if (currentUserId.current === userId && loadNumber === latestLoad.current) {
         setProfile(loaded);
+        return loaded;
       }
     } catch (error) {
       // TODO: show an error + retry screen once the real backend can fail.
       console.warn('Could not load profile', error);
     }
+    return null;
   }, []);
 
   const handleSession = useCallback(
@@ -96,8 +102,9 @@ export function AuthProvider({children}: {children: ReactNode}) {
 
   const refreshProfile = useCallback(async () => {
     if (currentUserId.current) {
-      await loadProfile(currentUserId.current);
+      return loadProfile(currentUserId.current);
     }
+    return null;
   }, [loadProfile]);
 
   const value = useMemo<AuthState>(

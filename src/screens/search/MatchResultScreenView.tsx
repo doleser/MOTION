@@ -337,7 +337,6 @@ function Confirm({state, copy, onConfirm, onDispute}: ConfirmProps) {
     <>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         {notice ? <Text style={styles.hint}>{notice}</Text> : null}
-        <Text style={styles.eyebrow}>CONFIRM RESULT</Text>
         <Text accessibilityRole="header" style={styles.title}>
           DID {firstName(winnerName).toUpperCase()} WIN?
         </Text>

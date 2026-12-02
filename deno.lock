@@ -1,0 +1,64 @@
+{
+  "version": "5",
+  "specifiers": {
+    "jsr:@std/assert@1": "1.0.19",
+    "jsr:@std/internal@^1.0.12": "1.0.14"
+  },
+  "jsr": {
+    "@std/assert@1.0.19": {
+      "integrity": "eaada96ee120cb980bc47e040f82814d786fe8162ecc53c91d8df60b8755991e",
+      "dependencies": [
+        "jsr:@std/internal"
+      ]
+    },
+    "@std/internal@1.0.14": {
+      "integrity": "291516b3d4c35024d6ffbc0a9df5bf4c64116e05b50012cf846710152d2ffdf7"
+    }
+  },
+  "workspace": {
+    "packageJson": {
+      "dependencies": [
+        "npm:@eslint/js@^8.57.1",
+        "npm:@expo-google-fonts/anton@~0.4.2",
+        "npm:@expo-google-fonts/inter@~0.4.2",
+        "npm:@react-native-async-storage/async-storage@2.2.0",
+        "npm:@react-native-community/datetimepicker@9.2.1",
+        "npm:@react-native-community/slider@5.2.1",
+        "npm:@react-navigation/bottom-tabs@^7.21.0",
+        "npm:@react-navigation/native-stack@^7.21.0",
+        "npm:@react-navigation/native@^7.5.1",
+        "npm:@supabase/supabase-js@^2.118.0",
+        "npm:@svgr/core@^8.1.0",
+        "npm:@svgr/plugin-jsx@^8.1.0",
+        "npm:@svgr/plugin-svgo@^8.1.0",
+        "npm:@types/jest@30.0.0",
+        "npm:@types/react@19.3",
+        "npm:deno@^2.9.6",
+        "npm:eslint-config-expo@~58.0.4",
+        "npm:eslint-plugin-react-native@5",
+        "npm:eslint-plugin-react@^7.37.5",
+        "npm:eslint@9",
+        "npm:expo-font@~58.0.10",
+        "npm:expo-location@~58.0.20",
+        "npm:expo-status-bar@~58.0.4",
+        "npm:expo-video@~58.0.13",
+        "npm:expo@~58.0.19",
+        "npm:globals@^17.13.0",
+        "npm:jest-expo@~58.0.12",
+        "npm:jest@^30.5.2",
+        "npm:react-native-maps@1.29.11",
+        "npm:react-native-safe-area-context@~5.10.1",
+        "npm:react-native-screens@4.30",
+        "npm:react-native-svg@15.16.0",
+        "npm:react-native-url-polyfill@4",
+        "npm:react-native@0.88.0",
+        "npm:react@19.3.0",
+        "npm:typescript-eslint@^8.72.0",
+        "npm:typescript@~6.0.3"
+      ],
+      "overrides": {
+        "zod": "^4.6.6"
+      }
+    }
+  }
+}

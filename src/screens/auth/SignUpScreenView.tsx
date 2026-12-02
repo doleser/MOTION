@@ -1,4 +1,5 @@
-import {StyleSheet, Text, View} from 'react-native';
+import type {ComponentRef, Ref} from 'react';
+import {StyleSheet, Text, View, type TextInput} from 'react-native';
 
 import {AuthLayout} from '../../components/AuthLayout';
 import {MotionButton} from '../../components/MotionButton';
@@ -18,7 +19,15 @@ interface SignUpScreenViewProps {
   onChangeEmail: (text: string) => void;
   onChangePassword: (text: string) => void;
   onChangeIsAdult: (checked: boolean) => void;
-  /** Shown in red above the Continue button; null hides it. */
+  /** Shown in red under the email box, which turns red too; null hides it. */
+  emailError: string | null;
+  /** Shown in red under the password box, which turns red too; null hides it. */
+  passwordError: string | null;
+  /** The email input, so Change email can focus it. */
+  emailRef: Ref<ComponentRef<typeof TextInput>>;
+  /** The email is being checked: the main button shows a spinner. */
+  isChecking: boolean;
+  /** Shown in red above the main button; null hides it. */
   error: string | null;
   /** False until every field is filled and the box is checked. */
   canContinue: boolean;
@@ -35,8 +44,8 @@ interface SignUpScreenViewProps {
  *   later sign-up steps.
  * - An "I'm 18 or older" checkbox instead of the "DATE OF BIRTH" field.
  * - A required "NAME" field above Email (saved as profiles.real_name).
- * - The main button says "CONTINUE", not "CREATE ACCOUNT": the account is
- *   only created at the end of sign-up (StartingElo's Create account).
+ * - The main button says "SIGN UP". The account is still created at the end
+ *   (StartingElo's Create account) until email verification is connected.
  *
  * UI only: it shows what it's given and reports taps. SignUpScreen.tsx holds
  * the state and does the checks.
@@ -50,6 +59,10 @@ export function SignUpScreenView({
   onChangeEmail,
   onChangePassword,
   onChangeIsAdult,
+  emailError,
+  passwordError,
+  emailRef,
+  isChecking,
   error,
   canContinue,
   onContinue,
@@ -85,6 +98,8 @@ export function SignUpScreenView({
           placeholder="you@example.com"
           value={email}
           onChangeText={onChangeEmail}
+          error={emailError}
+          ref={emailRef}
           autoCapitalize="none"
           autoComplete="email"
           keyboardType="email-address"
@@ -94,6 +109,7 @@ export function SignUpScreenView({
           placeholder="Enter password"
           value={password}
           onChangeText={onChangePassword}
+          error={passwordError}
           autoComplete="new-password"
           secureTextEntry
         />
@@ -106,8 +122,9 @@ export function SignUpScreenView({
         </Text>
       ) : null}
       <MotionButton
-        label="CONTINUE"
+        label="SIGN UP"
         onPress={onContinue}
+        loading={isChecking}
         disabled={!canContinue}
       />
       <MotionButton label="ALREADY A MEMBER? LOG IN" variant="secondary" onPress={onLogIn} />

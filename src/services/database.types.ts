@@ -51,14 +51,14 @@ isOneToOne: false
                   ]
                 },"challenges": {
                   Row: {
-                    "challenge_id": number,"challenger_id": string,"closed_at": string | null,"court_id": number,"created_at": string,"duration_minutes": number,"opponent_id": string,"ranked": boolean,"starts_at": string,"status": string,"require_pending": undefined | null
+                    "challenge_id": number,"challenger_id": string,"closed_at": string | null,"court_id": number,"created_at": string,"duration_minutes": number,"opponent_id": string,"ranked": boolean,"started_at": string | null,"starts_at": string,"status": string,"require_pending": undefined | null
                   }
                   ComputedFields: "require_pending"
                   Insert: {
-                    "challenge_id"?: never,"challenger_id": string,"closed_at"?: string | null,"court_id": number,"created_at"?: string,"duration_minutes": number,"opponent_id": string,"ranked": boolean,"starts_at": string,"status"?: string
+                    "challenge_id"?: never,"challenger_id": string,"closed_at"?: string | null,"court_id": number,"created_at"?: string,"duration_minutes": number,"opponent_id": string,"ranked": boolean,"started_at"?: string | null,"starts_at": string,"status"?: string
                   }
                   Update: {
-                    "challenge_id"?: never,"challenger_id"?: string,"closed_at"?: string | null,"court_id"?: number,"created_at"?: string,"duration_minutes"?: number,"opponent_id"?: string,"ranked"?: boolean,"starts_at"?: string,"status"?: string
+                    "challenge_id"?: never,"challenger_id"?: string,"closed_at"?: string | null,"court_id"?: number,"created_at"?: string,"duration_minutes"?: number,"opponent_id"?: string,"ranked"?: boolean,"started_at"?: string | null,"starts_at"?: string,"status"?: string
                   }
                   Relationships: [
                     {
@@ -230,6 +230,20 @@ isOneToOne: false
       referencedRelation: "courts"
       referencedColumns: ["court_id"]
     }
+                  ]
+                },"rate_limit_hits": {
+                  Row: {
+                    "bucket": string,"hit_at": string,"hit_id": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bucket": string,"hit_at"?: string,"hit_id"?: never
+                  }
+                  Update: {
+                    "bucket"?: string,"hit_at"?: string,"hit_id"?: never
+                  }
+                  Relationships: [
+                    
                   ]
                 },"reports": {
                   Row: {
@@ -415,6 +429,28 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"complete_profile_for_user":
+{ Args: { "p_height_cm"?: number,"p_home_court_id"?: number,"p_level": string,"p_position"?: string,"p_real_name"?: string,"p_tags"?: (string)[],"p_user_id": string,"p_username": string }; Returns: {
+              "appeal_count": number,
+"created_at": string,
+"elo": number,
+"height_cm": number | null,
+"home_court_id": number | null,
+"onboarded_at": string | null,
+"open_to_challenges": boolean,
+"position": string | null,
+"ranked_banned_until": string | null,
+"real_name": string | null,
+"tags": (string)[] | null,
+"user_id": string,
+"username": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "profiles"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "confirm_kotc_here":
 { Args: { "p_session_id": number }; Returns: undefined
                            },
@@ -471,6 +507,9 @@ isOneToOne: false
       } },
 "elo_delta":
 { Args: { "p_loser_elo": number,"p_winner_elo": number }; Returns: number
+                           },
+"email_exists":
+{ Args: { "p_email": string }; Returns: boolean
                            },
 "expire_check_ins":
 { Args: Record<PropertyKey, never>; Returns: number
@@ -609,6 +648,7 @@ isOneToOne: false
 "duration_minutes": number,
 "opponent_id": string,
 "ranked": boolean,
+"started_at": string | null,
 "starts_at": string,
 "status": string
             }
@@ -675,6 +715,17 @@ isOneToOne: false
 "start_kotc_session":
 { Args: { "p_court_id": number,"p_ranked": boolean }; Returns: number
                            },
+"start_match":
+{ Args: { "p_challenge_id": number }; Returns: Database["public"]['CompositeTypes']["challenge_row"][]
+                          SetofOptions: {
+        from: "*"
+        to: "challenge_row"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"take_rate_limit":
+{ Args: { "p_bucket": string,"p_limit": number,"p_window": string }; Returns: boolean
+                           },
 "unblock_user":
 { Args: { "p_user_id": string }; Returns: undefined
                            }
@@ -684,7 +735,7 @@ isOneToOne: false
           }
           CompositeTypes: {
             "challenge_row": {
-                        "challenge_id": number | null,"direction": string | null,"status": string | null,"opponent_id": string | null,"opponent_real_name": string | null,"opponent_username": string | null,"opponent_elo": number | null,"ranked": boolean | null,"court_id": number | null,"court_name": string | null,"starts_at": string | null,"duration_minutes": number | null,"closed_at": string | null,"game_id": number | null,"game_status": string | null,"winner_id": string | null,"reported_by": string | null
+                        "challenge_id": number | null,"direction": string | null,"status": string | null,"opponent_id": string | null,"opponent_real_name": string | null,"opponent_username": string | null,"opponent_elo": number | null,"ranked": boolean | null,"court_id": number | null,"court_name": string | null,"starts_at": string | null,"duration_minutes": number | null,"closed_at": string | null,"game_id": number | null,"game_status": string | null,"winner_id": string | null,"reported_by": string | null,"started_at": string | null
                       }
           }
         }

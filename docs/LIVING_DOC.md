@@ -16,7 +16,7 @@
 - Github: <https://github.com/doleser/MOTION>
 - Living Document: <https://docs.google.com/document/d/1Iv4nRQnxfLWo1CbQmWadlzeJVDBckgoaqx1jzAAFiJE/edit?usp=sharing>
 - Figma: <https://www.figma.com/design/jTN8WKsfe4dxQ8Dpm8BvE6/MOTION-%E2%80%94-UI-DEMO?node-id=2-241&t=VWUW4ske8aWmPs3B-0>
-- Beta landing page: <https://doleser.github.io/MOTION/usability/>
+- MOTION project page: <https://doleser.github.io/MOTION/usability/>
 - Other links (to be added)
 
 **Communication Policy:**

@@ -47,7 +47,7 @@ export function ProfileScreenView({
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <PlayerIdentity realName={realName} username={username} />
 
-        <ProfileElo elo={elo} provisional />
+        <ProfileElo elo={elo} />
 
         <StatPanel stats={stats} />
 

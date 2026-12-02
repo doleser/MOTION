@@ -41,8 +41,10 @@ export type AuthStackParamList = {
   ProfileDetails: undefined;
   HomeCourt: undefined;
   Experience: undefined;
-  /** Previews the starting Elo from the draft; "Create account" ends sign-up. */
+  /** Previews the starting Elo from the draft; "Create account" creates the account. */
   StartingElo: undefined;
+  /** After the account is created and location is answered. Got it opens the Map. */
+  FirstTimeGuide: undefined;
 };
 
 // ---------- Main (signed in, with a username) ----------
